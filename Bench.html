@@ -1154,7 +1154,7 @@
             </section>
             <section id="pane-timing" hidden>
               <label id="flashRow"
-                >Show prompt<select id="flash">
+                >Default prompt exposure<select id="flash">
                   <option value="0">Until answered</option>
                   <option value="3000">3 s</option>
                   <option value="1500">1.5 s</option>
@@ -1162,7 +1162,7 @@
                   <option value="400">400 ms</option>
                 </select></label
               ><label
-                >Chain &amp; Registers step<select id="stepMs">
+                >Default sequence pace<select id="stepMs">
                   <option value="3000">3 s</option>
                   <option value="1500" selected>1.5 s</option>
                   <option value="750">750 ms</option>
@@ -1170,7 +1170,7 @@
                 </select></label
               >
               <label
-                >Operand size<select id="width">
+                >Default operand size<select id="width">
                   <option value="0">Use drill settings</option>
                   <option value="1">1 digit</option>
                   <option value="2">2 digits</option>
@@ -1183,7 +1183,12 @@
                   <option value="2">2 answers back</option>
                   <option value="3">Mix 1 and 2 back</option>
                 </select></label
-              ><small id="recallHelp"></small
+              >
+              <details id="savedDrills" hidden>
+                <summary>Drill adjustments</summary>
+                <div id="savedList"></div>
+              </details>
+              <small id="recallHelp"></small
               ><small
                 >Flash and recall apply across your mix. Clear all modes and set
                 a lag for recall alone.</small
@@ -1278,6 +1283,9 @@
       </details>
       <details id="attempts">
         <summary id="attemptTitle">Review answers</summary>
+        <label id="missFilter" hidden
+          ><input id="missOnly" type="checkbox" />Missed and skipped only</label
+        >
         <div id="items"></div>
       </details>
     </section>
@@ -1294,7 +1302,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.7.1";
+      version = "0.8.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -1401,7 +1409,8 @@
       reveal,
       started,
       deadline,
-      ready;
+      ready,
+      answerOpened;
     const prefix = "JadanPoll.HumanBench.v1.";
     function persist(key, data) {
       try {
@@ -1411,7 +1420,46 @@
           "Local save unavailable. Export your round before leaving.";
       }
     }
+    // Defaults come from setup. Live adjustments belong to a single drill.
+    let drillSettings = {};
+    function settingsFor(mode, config) {
+      return { ...config, ...config.drills?.[mode] };
+    }
+    function renderDrillSettings() {
+      const list = $("savedList");
+      list.replaceChildren();
+      $("savedDrills").hidden = !Object.keys(drillSettings).length;
+      for (const [mode, overrides] of Object.entries(drillSettings)) {
+        const row = document.createElement("div"),
+          label = document.createElement("span"),
+          reset = document.createElement("button");
+        row.className = "row";
+        label.textContent =
+          mode +
+          " · " +
+          Object.entries(overrides)
+            .map(([id, value]) => {
+              const option = Array.from($(id).options).find(
+                (o) => o.value === value,
+              );
+              return (
+                (id === "stepMs" ? "Step " : id === "flash" ? "Show " : "") +
+                (option?.textContent || value)
+              );
+            })
+            .join(" · ");
+        reset.type = "button";
+        reset.textContent = "Use defaults";
+        reset.onclick = () => {
+          delete drillSettings[mode];
+          describe();
+        };
+        row.append(label, reset);
+        list.append(row);
+      }
+    }
     function applyConfig(config) {
+      drillSettings = structuredClone(config.drills || {});
       const old = !Array.isArray(config.modes);
       const legacy = {
         "All assembly": ["6502", "RISC-V", "x86"],
@@ -1505,6 +1553,7 @@
     }
     showFamily("math");
     function describe() {
+      renderDrillSettings();
       const modes = checked(),
         flash = +$("flash").value,
         lag = +$("lag").value;
@@ -1569,10 +1618,16 @@
         (examples.length === 1 ? "Example" : "Examples") +
         " · " +
         examples.join("   ·   ");
-      $("sequenceHelp").textContent =
-        "Each step disappears after " +
-        $("stepMs").selectedOptions[0].textContent +
-        ". Answer after the last step.";
+      $("sequenceHelp").textContent = ["Chain", "Registers"]
+        .filter((mode) => modes.includes(mode))
+        .map(
+          (mode) =>
+            mode +
+            " · " +
+            Number(drillSettings[mode]?.stepMs || $("stepMs").value) / 1000 +
+            " s per step",
+        )
+        .join(" / ");
       $("recallHelp").textContent = modes.length
         ? "Reuse the answer " +
           (lag === 1
@@ -2430,41 +2485,69 @@
     function paceControl() {
       return $(q.steps ? "stepMs" : "flash");
     }
-    function showAdjustments() {
+    function showAdjustments(changed) {
+      const effective = settingsFor(q.mode, current.config);
       const pace = paceControl();
-      $("slower").disabled = pace.selectedIndex === 0;
-      $("faster").disabled = pace.selectedIndex === pace.options.length - 1;
+      const options = Array.from(pace.options);
+      const index = options.findIndex(
+        (option) => option.value === effective[pace.id],
+      );
+      $("slower").disabled = index <= 0;
+      $("faster").disabled = index === options.length - 1;
+      const prefix =
+        changed === pace.id
+          ? q.steps && !ready
+            ? "Next step "
+            : "Next " + q.mode + " · "
+          : q.steps
+            ? "Step "
+            : "Show ";
       $("paceLabel").textContent =
-        (q.steps ? "Step " : "Show ") +
-        (pace.value === "0"
-          ? "until answer"
-          : pace.selectedOptions[0].textContent);
+        prefix + (options[index]?.textContent || "Until answered");
       $("sizeControls").hidden = !q.defaultDigits;
       const maximum = q.mode === "6502" ? 2 : 3;
-      const width = Math.min(Number($("width").value), maximum);
+      const width = Math.min(Number(effective.width), maximum);
       $("sizeLabel").textContent = width
-        ? width + (width === 1 ? " digit" : " digits")
+        ? (width !== Number(q.width) ? "Next " + q.mode + " · " : "") +
+          width +
+          (width === 1 ? " digit" : " digits")
         : "Size " + q.defaultRange;
       $("smaller").disabled = (width || q.defaultDigits) <= 1;
       $("larger").disabled = (width || q.defaultDigits) >= maximum;
     }
     function changeSetting(el, value) {
       if (!running) return;
-      el.value = String(value);
-      current.config[el.id] = el.value;
+      const mode = q.mode;
+      const values = (drillSettings[mode] ??= {});
+      if (String(value) === current.config[el.id]) delete values[el.id];
+      else values[el.id] = String(value);
+      if (!Object.keys(values).length) delete drillSettings[mode];
+      current.config.drills = structuredClone(drillSettings);
+      current.changes.push({
+        item: current.rows.length + 1,
+        mode,
+        setting: el.id,
+        value: String(value),
+        itemElapsedMs: Math.round(performance.now() - started),
+      });
+
       persist("prefs", current.config);
-      showAdjustments();
+      showAdjustments(el.id);
       input.focus({ preventScroll: true });
     }
     function changePace(delta) {
       const el = paceControl(),
-        option = el.options[el.selectedIndex + delta];
+        index = Array.from(el.options).findIndex(
+          (option) =>
+            option.value === settingsFor(q.mode, current.config)[el.id],
+        ),
+        option = el.options[index + delta];
       if (option) changeSetting(el, option.value);
     }
     function changeWidth(delta) {
       if (!q.defaultDigits) return;
       const width = Math.min(
-        Number($("width").value) || q.defaultDigits,
+        Number(settingsFor(q.mode, current.config).width) || q.defaultDigits,
         q.mode === "6502" ? 2 : 5,
       );
       changeSetting($("width"), Math.max(1, Math.min(3, width + delta)));
@@ -2477,7 +2560,7 @@
       clearTimeout(pendingUnit);
       pendingQuestion = null;
       $("finish").textContent = current.rows.length ? "End round" : "Settings";
-      const { modes, flash } = current.config;
+      const { modes } = current.config;
       const lag = activeLag;
       let mode;
       if (!modes.length || (+lag && memory.length >= +lag)) mode = "Recall";
@@ -2485,9 +2568,14 @@
         if (!bag.length) bag = [...modes];
         mode = bag.splice(rand(0, bag.length - 1), 1)[0];
       }
-      q = generate(mode, current.config);
-      q.width = q.defaultDigits ? current.config.width : "0";
-      q.exposureMs = Number(q.steps ? current.config.stepMs : flash);
+      const effective = settingsFor(mode, current.config),
+        flash = effective.flash;
+      q = generate(mode, effective);
+      q.width = q.defaultDigits
+        ? String(Math.min(+effective.width, mode === "6502" ? 2 : 3))
+        : "0";
+      q.exposureMs = Number(q.steps ? effective.stepMs : flash);
+      answerOpened = null;
       showAdjustments();
       ready = false;
       started = performance.now();
@@ -2552,7 +2640,12 @@
             return;
           }
           if (q.unit !== undefined) {
-            if (!input.value.trim()) return;
+            if (!input.value.trim() || /^[kmb%]$/i.test(input.value.trim())) {
+              input.value = key;
+              input.focus();
+              input.setSelectionRange(0, 0);
+              return;
+            }
             input.value = input.value.trim().replace(/[kmb%]$/i, "") + key;
             input.focus();
             acceptAnswer({ type: "suffix" });
@@ -2564,6 +2657,7 @@
       }
       const enable = () => {
         ready = true;
+        answerOpened = performance.now();
         pad.setAttribute("aria-disabled", "false");
         input.value = "";
         $("submit").disabled = false;
@@ -2594,7 +2688,8 @@
           question.textContent = q.steps[i];
           question.className = "arrive";
           dots[i].className = "active";
-          const stepDuration = Number(current.config.stepMs);
+          showAdjustments();
+          const stepDuration = Number(settingsFor(mode, current.config).stepMs);
           (q.stepDurationsMs ??= []).push(stepDuration);
           reveal = setTimeout(() => {
             question.className = "gap";
@@ -2635,6 +2730,7 @@
         controls.map((id) => [id, $(id).value]),
       );
       for (const key of Object.keys(tuning)) config[key] = selected(key);
+      config.drills = structuredClone(drillSettings);
       config.modes = checked();
       config.mode = [
         ...config.modes,
@@ -2652,6 +2748,8 @@
         revision: window.benchRevision || "direct",
         date: new Date().toISOString(),
         config,
+        startingConfig: structuredClone(config),
+        changes: [],
         points: 0,
         rows: [],
         note: "",
@@ -2672,9 +2770,9 @@
       if (performance.now() >= deadline) return finish();
       if (!skip && (!ready || !input.value.trim())) return;
       clearTimeout(reveal);
-      const response = skip ? "" : input.value.trim(),
+      const response = input.value.trim(),
         ok = !skip && valid(q, response);
-      recordAnswer(response, ok);
+      recordAnswer(response, ok, skip);
       if (ok) {
         if (!+current.config.lag) memory = [];
         else if (q.mode === "Recall" && current.config.modes.length)
@@ -2692,12 +2790,17 @@
           : "Incorrect";
       next();
     }
-    function recordAnswer(response, ok) {
+    function recordAnswer(response, ok, skipped = false) {
       current.rows.push({
         ...q,
         response,
         ok,
+        skipped,
         ms: Math.round(performance.now() - started),
+        answerMs:
+          answerOpened === null
+            ? null
+            : Math.round(performance.now() - answerOpened),
       });
       if (ok) current.points += q.points;
     }
@@ -2753,7 +2856,11 @@
     let browsing = false;
     function result(fromHistory = false) {
       browsing = fromHistory;
-      $("again").textContent = fromHistory ? "Replay settings" : "Play again";
+      $("again").textContent = fromHistory
+        ? current.startingConfig
+          ? "Replay starting settings"
+          : "Replay saved settings"
+        : "Play again";
       $("back").textContent = fromHistory ? "Back to history" : "Settings";
       const missed = current.rows.filter((row) => !row.ok).length;
       $("attempts").hidden = !current.rows.length;
@@ -2770,6 +2877,8 @@
         ? "Your notes"
         : "What did you notice?";
       $("attempts").open = false;
+      $("missFilter").hidden = !missed || missed === current.rows.length;
+      $("missOnly").checked = false;
       $("items").replaceChildren();
       $("note").value = current.note;
       $("status").textContent = "";
@@ -2785,7 +2894,11 @@
           "\n" +
           (x.ok
             ? "✓ " + x.response
-            : "× " + (x.response || "skip") + " → " + x.answer) +
+            : (x.skipped || !x.response ? "Skipped" : "×") +
+              " " +
+              (x.response || "") +
+              " → " +
+              x.answer) +
           " · " +
           (x.ms / 1000).toFixed(2) +
           "s · +" +
@@ -2793,10 +2906,20 @@
         if (!x.ok) el.className = "incorrect";
         const small = document.createElement("small");
         small.textContent = x.work;
+        if (x.steps && x.answerMs != null)
+          small.textContent +=
+            " · " +
+            (x.answerMs / 1000).toFixed(2) +
+            " s to answer after the last step";
         el.append(small);
         $("items").append(el);
       });
     }
+    $("missOnly").onchange = () => {
+      for (const el of $("items").children)
+        el.hidden =
+          $("missOnly").checked && !el.classList.contains("incorrect");
+    };
     $("note").oninput = () => {
       current.note = $("note").value;
       persist("rounds", historyList);
@@ -2878,7 +3001,7 @@
     $("again").onclick = () => {
       if (browsing) {
         cleared = null;
-        applyConfig(current.config);
+        applyConfig(current.startingConfig || current.config);
       }
       start();
     };
