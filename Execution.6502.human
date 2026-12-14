@@ -1,0 +1,26 @@
+# 6502 | candidate strategies, awaiting a personal account
+
+LDA #$F8
+CLC
+ADC #$0A
+TAX
+INX
+
+Binary mode. A ends at $02, X at $03, C at 1. One route converts F8 to
+248, adds ten, then subtracts 256. Another notices an eight-byte gap to
+wraparound. A third treats F8 as −8 and reaches 2 without explicitly
+computing the carry. The final byte alone cannot distinguish them.
+
+# Distinguishing cases
+
+Ask for A on one trial and C on another. INX updates Z but leaves C alone.
+If a trace fails only when a later instruction overwrites one flag, note
+which flag was treated as overwritten. For loops, compare a counted series
+of additions with the same series unrolled. Was the loop replaced by one
+multiplication? Did the final carry survive that shortcut?
+
+The RTL consumes decoded instructions. Branch decisions leave the module
+through take_branch. The browser interpreter owns the program counter.
+Neither model attempts full chip timing.
+
+# Personal observations

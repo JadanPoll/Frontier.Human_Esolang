@@ -1,0 +1,10 @@
+read_verilog Arithmetic.Addition.v Arithmetic.Multiplication.v Representation.Money.v Execution.6502.v Memory.Recall.v
+proc
+check -assert
+sat -verify -set a 16'h0543 -set b 16'h0457 -prove sum 16'h1000 -prove carry 7 -prove p 6 decimal_add
+sat -verify -set a 16'h9999 -set b 1 -prove sum 0 -prove carry 15 decimal_add
+sat -verify -set a 8'h37 -set b 8'h48 -prove product 16'h1776 decimal_mul
+sat -verify -set a 8'h99 -set b 8'h99 -prove product 16'h9801 decimal_mul
+sat -verify -set millions 37 -set rate 17 -prove whole_millions 6 -prove hundredths 29 money_percent
+sat -verify -seq 4 -set clear 0 -set-at 1 clear 1 -set accept 1 -set-at 2 answer 136 -set-at 3 answer 78 -prove-skip 3 -prove valid 3 -prove last 78 -prove older 136 recall
+sat -verify -seq 5 -set reset 0 -set-at 1 reset 1 -set-at 2 opcode 8'ha9 -set-at 2 operand 248 -set-at 3 opcode 8'h18 -set-at 4 opcode 8'h69 -set-at 4 operand 10 -prove-skip 4 -prove a 2 -prove c 1 -prove z 0 trace6502

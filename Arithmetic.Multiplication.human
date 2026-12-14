@@ -1,0 +1,22 @@
+# Multiplication | candidate strategies, awaiting a personal account
+
+37 × 48. Seeing 48 as 50 minus two opens a route through 1,850 and 74.
+There is a second decision inside that route. Does 37 × 50 arrive directly,
+or does 3,700 get halved? The same written simplification hides two
+different sequences of mental events.
+
+The circuit forms four digit products and normalizes their columns. The
+bench counts schoolbook row carries, so its intermediate trace can differ
+from this column reduction even when both produce 1,776.
+
+# Distinguishing cases
+
+Try 47 × 53, 47 × 52 and 47 × 54 in a shuffled set. Record whether the
+first pair suggested 50² − 3² without prompting. Compare 1024 × 64 with
+1023 × 64. Recognizing 2^16, recalling 65536 and computing it are distinct
+possibilities. The two-digit RTL only covers the first set.
+
+For negative factors, when does the sign get attached? A late sign error
+could preserve the entire magnitude. Keep the signed response in the note.
+
+# Personal observations

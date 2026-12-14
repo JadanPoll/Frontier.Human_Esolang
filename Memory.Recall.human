@@ -1,0 +1,19 @@
+# Recall | candidate strategies, awaiting a personal account
+
+Suppose the last two answers were 136 and 78, in that order. The next
+prompt asks for ANS[−2] + 7. A correct response is 143. The next state
+has to retain 78 and 143. Retrieving 136 solved only half the problem.
+
+A person might silently rehearse “136, 78” in order, alternate between
+two locations, or reconstruct 136 from the original multiplication.
+The shift register commits to the first ordering, with simultaneous updates
+on an edge. Its valid bits make a reset observable.
+
+# Distinguishing cases
+
+At lag two, 85 would be consistent with accidentally using the newest
+answer. Record substitutions separately from arithmetic slips. Compare a
+visible seed with a flashed seed, then vary lag without changing exposure.
+A missed or skipped response clears both slots to stop errors cascading.
+
+# Personal observations

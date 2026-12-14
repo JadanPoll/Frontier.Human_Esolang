@@ -1,0 +1,24 @@
+# Addition | candidate strategies, awaiting a personal account
+
+58 + 37. One possible route keeps 58 intact, rounds 37 to 40, and holds
+a debt of three. 98 feels like a useful stopping point because the answer
+is now somewhere in the nineties. The most revealing mistake here would be
+98 itself. Did the correction disappear, or did the problem get misread?
+
+Another route gets 80 from the tens, then 15 from the units. Now the thing
+waiting in memory is 80. Both routes yield 95. Only the second resembles
+column work, and even it starts at the other end of the number.
+
+# Distinguishing cases
+
+543 + 457 and 555 + 555 each produce three carries. In the first, one
+generation feeds two propagates. In the second every column generates.
+Compare 543 + 467 too. That breaks the round answer while preserving three
+outgoing carries. Record the route before looking at the carry trace.
+999 + 1 is a useful check for immediate recognition.
+
+The RTL accepts packed unsigned decimal digits. A negative operand could
+turn the task into comparison followed by borrowing. Record that switch
+separately. For long inputs, note whether groups of three replace digits.
+
+# Personal observations
