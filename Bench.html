@@ -229,7 +229,13 @@
           <option>Recall</option>
           <option>Registers</option>
           <option>Chain</option>
-          <option>6502</option>
+          <optgroup label="Assembly">
+            <option>RISC-V</option>
+            <option>x86</option>
+            <option>RISC-V + x86</option>
+            <option>6502</option>
+            <option>All assembly</option>
+          </optgroup>
           <option>Hex</option>
           <option>Missing operator</option>
           <option>Make 24</option>
@@ -314,17 +320,20 @@
         ><button id="back">Settings</button>
       </div>
       <details id="review">
-        <summary>Review & record a strategy</summary>
+        <summary>What did you notice?</summary>
         <textarea
           id="note"
-          placeholder="What did you actually do? What did you lose track of?"
+          placeholder="What did it feel like? Where, if anywhere, was there friction?"
         ></textarea>
         <div class="row">
           <button id="copy">Copy .human</button
           ><button id="save">Export JSON</button>
         </div>
         <small id="status"></small>
-        <div id="items"></div>
+        <details id="attempts">
+          <summary>Show attempts & reference work</summary>
+          <div id="items"></div>
+        </details>
       </details>
     </section>
     <small id="warning"></small>
@@ -340,7 +349,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.1.0";
+      version = "0.2.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const controls = ["mode", "level", "duration", "flash", "lag"];
@@ -376,6 +385,12 @@
     function describe() {
       $("intro").textContent =
         {
+          "RISC-V": "RV32I · Decimal immediates. Enter the register in hex.",
+          x86: "32-bit Intel syntax · Decimal immediates. Enter the register in hex.",
+          "RISC-V + x86":
+            "RV32I or x86 Intel, 32-bit. Decimal immediates, hex answers.",
+          "All assembly":
+            "RV32I, x86 Intel or 6502. Hex answers, 0/1 for carry.",
           6502: "Trace unsigned bytes in binary mode. Answer in hex, or 0/1 for carry.",
           "Make 24":
             "Use each number once with + − × ÷ and parentheses. Enter the expression.",
@@ -388,7 +403,7 @@
           "12–20 × 2–12":
             "Fixed ranges from your Zetamac preset. Level has no effect.",
           Mixed:
-            "Arithmetic, money, hex, operators and 6502. Memory sequences and Make 24 are separate.",
+            "Arithmetic, money, hex, operators and assembly. Memory sequences and Make 24 are separate.",
         }[$("mode").value] || "";
     }
     for (const id of controls) $(id).onchange = describe;
@@ -577,11 +592,16 @@
       return { A, X, C, Z, cycles };
     }
     function assembly(l) {
-      const b = rand(1, 20), iterations = l === 3 ? rand(2, 6) : 1;
+      const b = rand(1, 20),
+        iterations = l === 3 ? rand(2, 6) : 1;
       // Sample both sides of the last addition's carry boundary.
       const boundary = 256 - iterations * b;
-      const a = l === 1 ? rand(0, 30) : rand(0, 1)
-        ? rand(boundary, boundary + b - 1) : rand(0, boundary - 1);
+      const a =
+        l === 1
+          ? rand(0, 30)
+          : rand(0, 1)
+            ? rand(boundary, boundary + b - 1)
+            : rand(0, boundary - 1);
       const program =
         l === 3
           ? [
@@ -758,7 +778,128 @@
         { numbers, type: "expr", ask: "Make 24" },
       );
     }
+    // Generated, bounded register-only programs. Operands are 32-bit unsigned
+    // words. A branch inspects a register on RV32I and the last ZF on x86.
+    function wordTrace(level, isa) {
+      const rv = isa === "RISC-V",
+        a = rv ? "t0" : "eax",
+        b = rv ? "t1" : "ecx",
+        c = rv ? "t2" : "edx";
+      const imm = rand(1, 15),
+        mask = rand(1, 31),
+        seed = rand(1, 31);
+      const init = (r, n) => (rv ? ["addi", r, "zero", n] : ["mov", r, n]);
+      const code = [init(a, seed)];
+      let target = a;
+      if (level === 1) {
+        code.push(rv ? ["addi", b, a, imm] : ["mov", b, a]);
+        if (!rv) code.push(["add", b, imm]);
+        code.push(rv ? ["xori", a, b, mask] : ["xor", a, mask]);
+        target = pick([a, b]);
+      } else if (level === 2) {
+        code.push(init(b, rand(1, 31)));
+        if (rv) {
+          code.push(
+            ["slli", c, a, rand(1, 3)],
+            ["xor", a, c, b],
+            ["addi", b, a, imm],
+          );
+        } else {
+          code.push(
+            ["mov", c, a],
+            ["shl", c, rand(1, 3)],
+            ["xor", c, b],
+            ["add", b, c],
+          );
+        }
+        target = pick(rv ? [a, b, c] : [b, c]);
+      } else {
+        code.push(init(b, rand(2, 5)), init(c, imm));
+        if (rv)
+          code.push(
+            ["add", a, a, c],
+            ["addi", c, c, 1],
+            ["addi", b, b, -1],
+            ["bne", b, "zero", "loop"],
+          );
+        else code.push(["add", a, c], ["inc", c], ["dec", b], ["jnz", "loop"]);
+        target = pick([a, a, c]);
+      }
+      const regs = { zero: 0 };
+      const read = (x) => (typeof x === "number" ? x : regs[x]);
+      let pc = 0,
+        count = 0,
+        zf = false;
+      while (pc < code.length) {
+        if (++count > 64) throw Error("Loop bound");
+        const [op, d, x, y] = code[pc++];
+        let v;
+        switch (op) {
+          case "mov":
+            v = read(x);
+            break;
+          case "addi":
+            v = read(x) + y;
+            break;
+          case "add":
+            v = rv ? read(x) + read(y) : read(d) + read(x);
+            break;
+          case "xor":
+            v = rv ? read(x) ^ read(y) : read(d) ^ read(x);
+            break;
+          case "xori":
+            v = read(x) ^ y;
+            break;
+          case "slli":
+            v = read(x) << y;
+            break;
+          case "shl":
+            v = read(d) << x;
+            break;
+          case "inc":
+            v = read(d) + 1;
+            break;
+          case "dec":
+            v = read(d) - 1;
+            break;
+          case "jnz":
+            if (!zf) pc = 3;
+            continue;
+          case "bne":
+            if (read(d) !== read(x)) pc = 3;
+            continue;
+          default:
+            throw Error(op);
+        }
+        regs[d] = v >>> 0;
+        if (!rv && op !== "mov") zf = regs[d] === 0;
+      }
+      const listing = code
+        .map(
+          ([op, ...args], i) =>
+            (level === 3 && i === 3 ? "loop:\n" : "") +
+            op +
+            " " +
+            args.join(", "),
+        )
+        .join("\n");
+      return item(
+        listing,
+        hex(regs[target]),
+        count / 2,
+        count +
+          " instructions · " +
+          [a, b, c]
+            .filter((r) => r in regs)
+            .map((r) => r + "=0x" + hex(regs[r]))
+            .join(" "),
+        { ask: target + " = 0x ?", type: "hex" },
+      );
+    }
+
     function generate(mode, l, lag) {
+      if (mode === "RISC-V + x86") mode = pick(["RISC-V", "x86"]);
+      if (mode === "All assembly") mode = pick(["RISC-V", "x86", "6502"]);
       if (mode === "Mixed")
         mode = pick([
           "Add",
@@ -768,7 +909,7 @@
           "Money",
           "Money",
           "Hex",
-          "6502",
+          pick(["6502", "RISC-V", "x86"]),
           "Missing operator",
         ]);
       const a = rand(1, 10 ** (l + 1) - 1),
@@ -818,6 +959,10 @@
               });
           break;
         }
+        case "RISC-V":
+        case "x86":
+          t = wordTrace(l, mode);
+          break;
         case "6502":
           t = assembly(l);
           break;
@@ -893,7 +1038,9 @@
       ready = false;
       started = performance.now();
       $("kind").textContent = q.mode + " · +" + q.points;
-      $("question").className = q.mode === "6502" ? "code" : "";
+      $("question").className = ["6502", "RISC-V", "x86"].includes(q.mode)
+        ? "code"
+        : "";
       $("ask").textContent = "";
       input.value = "";
       input.readOnly = !!q.steps;
@@ -1002,9 +1149,7 @@
         memory = memory.slice(-2);
       } else memory = [];
       $("score").textContent = current.points + " pts";
-      $("hint").textContent = ok
-        ? "✓ +" + q.points
-        : (skip ? "Skipped" : "Miss") + " · " + q.answer;
+      $("hint").textContent = ok ? "✓ +" + q.points : skip ? "Skipped" : "Miss";
       next();
     }
     function summary(r) {
@@ -1064,6 +1209,7 @@
       $("label").textContent = new Date(current.date).toLocaleString();
       $("summary").textContent = summary(current);
       $("review").open = false;
+      $("attempts").open = false;
       $("items").replaceChildren();
       $("note").value = current.note;
       $("status").textContent = "";
@@ -1099,6 +1245,8 @@
         "# " + current.date + " · " + summary(current),
         "# Personal account",
         current.note,
+        "# Later interpretation (optional)",
+        "",
         "# Observed attempts",
         ...current.rows.map(
           (r, i) =>

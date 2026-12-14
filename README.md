@@ -1,30 +1,36 @@
 # Frontier.Human_Esolang
 
-[**Play Mental Bench**](https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/main/Bench.html) · [Install the Zetamac shortcut](https://raw.githubusercontent.com/JadanPoll/Frontier.Human_Esolang/main/Mental-Bench.user.js) · [Related research](Research.md)
+[**Play Mental Bench**](https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/main/Bench.html) · [Install quick practice on any site](https://raw.githubusercontent.com/JadanPoll/Frontier.Human_Esolang/main/Mental-Bench.user.js) · [Mental test taxonomy](Research.md)
 
 How do I actually compute something in my head? Each `.human` file holds a long-form account or a proposed strategy. Its `.v` neighbor gives a hardware implementation of the same operation within a stated range. The first accounts are hypotheses. Personal observations belong alongside them.
 
-| Operation | Candidate mental route | Hardware reference |
+## Quick practice while reading
+
+Tap the translucent **∑** to start a 30-second round over the page. Drag the button out of the way. **Settings → Practice → Assembly** offers RISC-V (RV32I), x86 (32-bit Intel), both mixed, 6502 or all three. Choose a mode and press Start to remember it. Use **×** or Escape to return to reading.
+
+The userscript runs on ordinary HTTP and HTTPS pages where the manager grants access. The button and drill each have a local frame to isolate taps, typing and keyboard shortcuts from page listeners. Sites that dismiss their UI on focus loss can still do so. Practice requires no remote page load. Settings and the last 20 rounds use manager storage when available. The standalone page has its own history.
+
+If you installed the old Zetamac shortcut, replace it with the new script and enable site access. The bundled version follows manager updates. **Latest standalone** checks GitHub on launch using the [tree viewer’s approach](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html). Bookmark the Play link above. A commit-specific URL stays pinned. A failed version check leaves a warning on the branch copy.
+
+## Record an account
+
+After the round, open **What did you notice?** Write freely before revealing the attempts. Copy the entry into a `.human` file or export the session as JSON. Keep your original words separate from later explanations. Existing example accounts are suggestions to read afterward.
+
+| Operation | Accounts and candidate explanations | Hardware reference |
 |---|---|---|
-| Addition | [Round and compensate](Arithmetic.Addition.human) | [Decimal propagate and generate](Arithmetic.Addition.v) |
-| Multiplication | [Recognize a nearby factor](Arithmetic.Multiplication.human) | [Four decimal partial products](Arithmetic.Multiplication.v) |
-| Money | [Hold the unit apart](Representation.Money.human) | [Fixed-point percentage](Representation.Money.v) |
-| Recall | [Maintain two answers](Memory.Recall.human) | [Two registers and valid bits](Memory.Recall.v) |
-| 6502 | [Track wraparound and flags](Execution.6502.human) | [Decoded binary-mode subset](Execution.6502.v) |
+| Addition | [Addition.human](Arithmetic.Addition.human) | [Decimal adder](Arithmetic.Addition.v) |
+| Multiplication | [Multiplication.human](Arithmetic.Multiplication.human) | [Decimal multiplier](Arithmetic.Multiplication.v) |
+| Money | [Money.human](Representation.Money.human) | [Fixed-point percentage](Representation.Money.v) |
+| Recall | [Recall.human](Memory.Recall.human) | [Two registers](Memory.Recall.v) |
+| Execution | [6502.human](Execution.6502.human) | [6502 subset](Execution.6502.v) |
 
-<details><summary>What changes at the boundaries?</summary>
+<details><summary>Practice controls</summary>
 
-Compare 543 + 457 with 555 + 555. Both generate three outgoing carries. Only the first depends on propagating the units carry through two more columns. Try 999 + 1 to see what recognition buys you. Signed inputs, larger widths and alternative strategies are discussed in the paired files. The decimal circuits accept valid unsigned BCD.
+Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. **Exposure & recall** controls flash time and lag. Recall resets on a miss. Registers and Chain present one step at a time. The fixed multiplication preset uses 12–20 × 2–12.
+
+The assembly modes interpret short generated snippets. Immediates are decimal on RV32I and x86, hexadecimal on 6502. Register answers use hexadecimal. Carry takes 0 or 1. These are bounded instruction subsets. Only the 6502 has a companion hardware model so far.
 
 </details>
-
-## Mental Bench
-
-Pick a mode, level and duration. Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Expand **Review** afterward to record a strategy, copy a `.human` entry or export JSON. The latest 20 rounds stay in browser storage on the hosting origin. Keep private notes off shared hosting.
-
-**Exposure & recall** controls flash time and lag. Registers and Chain show one step at a time, then ask for the result. Recall uses preceding correct answers and clears on a miss. The fixed multiplication preset uses 12–20 × 2–12.
-
-The optional userscript adds a link on [Zetamac](https://arithmetic.zetamac.com/game?key=8d1f93fb). The independent drill opens in a new tab. Bookmark the **Play** link above. Like the [RSM Tree Viewer](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html), it resolves main to a specific commit. A pinned URL stays pinned. Use **Check latest** to resolve main again. If GitHub is unavailable the branch copy opens with a warning.
 
 <details><summary>How points work</summary>
 
@@ -33,5 +39,11 @@ Addition and subtraction start with decimal width, then add half a point per car
 Multiplication counts digit products, extra rows and half a point per row or reduction carry. Division adds one point to the inverse product. Assembly counts half a point per executed instruction. Other modes use provisional task weights. Round to the nearest integer with a one-point floor. Compare like settings. These are reference costs, not measured cognitive ability or FPGA timing.
 
 The browser computes scores independently of the Verilog. [Verify.ys](Verify.ys) supplies example Yosys checks for the hardware subset.
+
+</details>
+
+<details><summary>Maintaining the userscript</summary>
+
+Edit [Bench.html](Bench.html) for the shared drill and [Overlay.js](Overlay.js) for the floating interface. Run `python3 Build.py` to bundle the current drill into [Mental-Bench.user.js](Mental-Bench.user.js). Bump the userscript version when publishing an update.
 
 </details>

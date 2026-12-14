@@ -1,26 +1,1266 @@
 // ==UserScript==
-// @name         Mental Bench · Zetamac launcher
+// @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.1.0
-// @description  Launch an independent drill that checks GitHub main on each open.
-// @match        https://arithmetic.zetamac.com/*
+// @version      0.2.0
+// @description  Tap ∑ for a short mental drill without leaving the page.
+// @match        https://*/*
+// @match        http://*/*
+// @exclude      https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/*
 // @run-at       document-idle
-// @grant        none
+// @inject-into  content
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM_getValue
+// @grant        GM_setValue
 // @noframes
 // @updateURL    https://raw.githubusercontent.com/JadanPoll/Frontier.Human_Esolang/main/Mental-Bench.user.js
 // @downloadURL  https://raw.githubusercontent.com/JadanPoll/Frontier.Human_Esolang/main/Mental-Bench.user.js
 // ==/UserScript==
+// Generated from Overlay.js and Bench.html with Build.py.
 (() => {
-  if (window.top !== window || document.getElementById("mental-bench-link"))
+  "use strict";
+  if (top !== self || !document.body || document.getElementById("human-bench"))
     return;
-  const link = document.createElement("a");
-  link.id = "mental-bench-link";
-  link.href =
-    "https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/main/Bench.html";
-  link.textContent = "Mental Bench ↗";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.style.cssText =
-    "position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:99999;background:#ecf6f1;color:#065948;font:600 14px system-ui;padding:10px 14px;border-radius:24px;text-decoration:none";
-  document.body.append(link);
+  const host = document.createElement("div");
+  host.id = "human-bench";
+  host.style.cssText =
+    "all:initial!important;position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important";
+  const root = host.attachShadow({ mode: "closed" });
+  const style = document.createElement("style");
+  style.textContent = `
+    :host{color-scheme:light}
+    #open{border-radius:50%;position:fixed;left:12px;bottom:max(18px,env(safe-area-inset-bottom));width:42px;height:42px;box-shadow:0 2px 12px #1233;touch-action:none;padding:0;opacity:.68} #open:hover,#open:focus-visible,#open:active{opacity:1}
+    dialog{border:none;padding:0;width:min(460px,94vw);border-radius:18px;box-shadow:0 16px 70px #1233;color:#182f30;background:rgba(248,250,248,.87);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow:hidden;overscroll-behavior:contain;max-height:88dvh}
+    dialog::backdrop{background:#102a300e}
+    dialog iframe{display:block;width:100%;border:none;background:transparent;height:310px;max-height:88dvh}
+  `;
+  // Keep the very first pointer event in a separate document too. A shadow
+  // root alone would still expose the composed click to document capture.
+  const dock = document.createElement("iframe");
+  dock.id = "open";
+  dock.title = "Quick practice";
+  dock.style.border = "0";
+  root.append(style, dock);
+  document.body.append(host);
+  const iconDoc = dock.contentDocument;
+  iconDoc.body.style.cssText =
+    "margin:0;overflow:hidden;background:transparent";
+  const launcher = iconDoc.createElement("button");
+  launcher.style.cssText =
+    "display:block;width:42px;height:42px;font:600 19px system-ui;color:#065948;background:#e8f6ef;border:0;border-radius:50%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none";
+  iconDoc.body.append(launcher);
+  launcher.textContent = "∑";
+  launcher.title = "Mental Bench · tap to practice, drag to move";
+  launcher.setAttribute("aria-label", "Start Mental Bench");
+
+  let drag,
+    moved = false,
+    previous;
+  launcher.onpointerdown = (e) => {
+    previous = document.activeElement;
+    e.preventDefault();
+    const r = dock.getBoundingClientRect();
+    drag = { x: e.screenX, y: e.screenY, l: r.left, t: r.top };
+    moved = false;
+    launcher.setPointerCapture(e.pointerId);
+  };
+  launcher.onpointermove = (e) => {
+    if (!drag) return;
+    const dx = e.screenX - drag.x,
+      dy = e.screenY - drag.y;
+    if (!moved && Math.hypot(dx, dy) < 7) return;
+    moved = true;
+    Object.assign(dock.style, {
+      bottom: "auto",
+      left: Math.max(0, Math.min(innerWidth - 42, drag.l + dx)) + "px",
+      top: Math.max(0, Math.min(innerHeight - 42, drag.t + dy)) + "px",
+    });
+  };
+  launcher.onlostpointercapture = () => {
+    drag = null;
+  };
+  window.addEventListener("resize", () => {
+    if (
+      dock.style.top &&
+      (parseFloat(dock.style.top) > innerHeight - 42 ||
+        parseFloat(dock.style.left) > innerWidth - 42)
+    )
+      Object.assign(dock.style, { top: "", left: "", bottom: "" });
+  });
+  // Load only preferences ahead of a tap so iOS can focus the answer synchronously.
+  const read =
+    typeof GM_getValue === "function"
+      ? GM_getValue
+      : typeof GM !== "undefined" && GM.getValue
+        ? GM.getValue.bind(GM)
+        : null;
+  let initialPrefs;
+  if (read)
+    Promise.resolve()
+      .then(() => read("JadanPoll.HumanBench.v1.prefs"))
+      .then((value) => {
+        initialPrefs = value;
+      })
+      .catch(() => {});
+  let launch;
+  launcher.onclick = (e) => {
+    if (moved && e.detail) {
+      moved = false;
+      return;
+    }
+    if (!launch) launch = mount();
+    launch();
+  };
+  function mount() {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", "Mental Bench");
+    root.append(dialog);
+    // A blank browsing context isolates key events even from page capture listeners.
+    // It never loads a remote URL or runs a script supplied by the host page.
+    const frame = document.createElement("iframe");
+    frame.title = "Mental Bench practice";
+    dialog.append(frame);
+    const doc = frame.contentDocument;
+    doc.documentElement.style.cssText =
+      "background:transparent;overscroll-behavior:contain;color-scheme:light";
+    doc.body.style.cssText = "background:transparent;margin:0";
+    const app = doc.body.attachShadow({ mode: "closed" });
+    const nav = doc.createElement("nav");
+    const title = document.createElement("span");
+    const settings = document.createElement("button"),
+      close = document.createElement("button");
+    title.textContent = "Mental Bench · 0.2.0";
+    settings.textContent = "Settings";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Return to page");
+    nav.append(title, settings, close);
+    app.append(nav);
+    
+    function appendLayout(parent,children){
+      for(const child of children){
+        if(typeof child==='string'){parent.append(child);continue}
+        const [tag,attrs,nested]=child,el=document.createElement(tag);
+        for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+        appendLayout(el,nested);parent.append(el);
+      }
+    }
+    appendLayout(app, [["style", {}, ["\n    * {\n      box-sizing: border-box;\n    }\n    :host {\n      margin: 0;\n      background: #f8faf8;\n      color: #182f30;\n      font: 17px system-ui;\n      font-variant-numeric: tabular-nums;\n    }\n    main {\n      width: min(92%, 510px);\n      margin: clamp(22px, 12vh, 120px) auto 32px;\n    }\n    h1 {\n      font-size: 38px;\n      letter-spacing: -1.7px;\n      margin: 12px 0 28px;\n    }\n    small,\n    summary,\n    #hint,\n    footer {\n      font-size: 14px;\n      color: #536969;\n    }\n    small {\n      display: block;\n    }\n    button,\n    select,\n    input,\n    textarea {\n      border: 1px solid #cddbd7;\n      border-radius: 12px;\n      padding: 12px;\n      font: inherit;\n      background: white;\n      color: inherit;\n      min-width: 0;\n    }\n    button,\n    summary,\n    select {\n      cursor: pointer;\n      touch-action: manipulation;\n    }\n    button:active {\n      transform: translateY(1px);\n    }\n    button.primary {\n      background: #006651;\n      color: white;\n      border-color: #006651;\n      font-weight: 600;\n      flex: 1;\n    }\n    label,\n    header,\n    form,\n    .row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 9px;\n      margin: 12px 0;\n    }\n    select {\n      width: 62%;\n    }\n    summary {\n      padding: 10px 0;\n    }\n    details {\n      margin: 14px 0;\n    }\n    #start {\n      width: 100%;\n    }\n    footer {\n      text-align: center;\n      margin-top: 18px;\n    }\n    header {\n      font-weight: 600;\n    }\n    #clock {\n      color: #006651;\n    }\n    #question {\n      font: 600 clamp(24px, 6vw, 36px) / 1.32 system-ui;\n      white-space: pre-wrap;\n      margin: 12px 0;\n      overflow-wrap: anywhere;\n    }\n    #question.code {\n      font: 600 19px/1.28 monospace;\n      text-align: left;\n      display: inline-block;\n    }\n    #stage {\n      text-align: center;\n      margin: 6vh 0 20px;\n    }\n    #ask {\n      font-weight: 600;\n    }\n    #answer {\n      width: 100%;\n      font-size: 24px;\n      text-align: center;\n    }\n    #submit {\n      font-size: 22px;\n    }\n    #keys {\n      display: flex;\n      gap: 5px;\n      justify-content: center;\n    }\n    #keys button {\n      flex: 1;\n    }\n    #keys:empty {\n      display: none;\n    }\n    #hint {\n      text-align: center;\n      min-height: 1.5em;\n    }\n    #finish {\n      border: 0;\n      background: none;\n      color: #536969;\n      font-size: 14px;\n    }\n    article {\n      border-top: 1px solid #dbe4df;\n      padding: 12px 0;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    textarea {\n      width: 100%;\n      min-height: 85px;\n      margin: 10px 0;\n    }\n    a {\n      color: #006651;\n    }\n    @media (max-height: 650px) {\n      main {\n        margin-top: 10px;\n      }\n      #stage {\n        margin: 8px 0;\n      }\n      #question.code {\n        font-size: 16px;\n      }\n    }\n  "]], ["main", {}, [["section", {"id": "setup"}, [["small", {"id": "version"}, []], ["h1", {}, ["Mental Bench"]], ["label", {}, ["Practice", ["select", {"id": "mode"}, [["option", {}, ["Mixed"]], ["option", {}, ["12–20 × 2–12"]], ["option", {}, ["Add"]], ["option", {}, ["Subtract"]], ["option", {}, ["Multiply"]], ["option", {}, ["Divide"]], ["option", {}, ["Money"]], ["option", {}, ["Recall"]], ["option", {}, ["Registers"]], ["option", {}, ["Chain"]], ["optgroup", {"label": "Assembly"}, [["option", {}, ["RISC-V"]], ["option", {}, ["x86"]], ["option", {}, ["RISC-V + x86"]], ["option", {}, ["6502"]], ["option", {}, ["All assembly"]]]], ["option", {}, ["Hex"]], ["option", {}, ["Missing operator"]], ["option", {}, ["Make 24"]]]]]], ["label", {}, ["Level", ["select", {"id": "level"}, [["option", {"value": "1"}, ["1 · Familiar"]], ["option", {"selected": "", "value": "2"}, ["2 · Stretch"]], ["option", {"value": "3"}, ["3 · Deep"]]]]]], ["label", {}, ["Round", ["select", {"id": "duration"}, [["option", {}, ["30"]], ["option", {}, ["60"]], ["option", {"selected": ""}, ["120"]], ["option", {}, ["300"]]]], "s"]], ["details", {}, [["summary", {}, ["Exposure & recall"]], ["label", {}, ["Show prompt", ["select", {"id": "flash"}, [["option", {"value": "0"}, ["Until answered"]], ["option", {"value": "3000"}, ["3 seconds"]], ["option", {"value": "1500"}, ["1.5 seconds"]], ["option", {"value": "750"}, ["750 ms"]], ["option", {"value": "400"}, ["400 ms"]]]]]], ["label", {}, ["Recall lag", ["select", {"id": "lag"}, [["option", {"value": "1"}, ["One answer"]], ["option", {"value": "2"}, ["Two answers"]]]]]], ["small", {}, ["Recall uses your last correct answers. A miss resets the sequence.\n          Registers and Chain always hide each step. Flash hides the other\n          prompts after the selected time."]]]], ["p", {"id": "intro"}, []], ["button", {"class": "primary", "id": "start"}, ["Start"]], ["details", {"id": "past"}, [["summary", {}, ["History"]], ["div", {"id": "history"}, []]]]]], ["section", {"hidden": "", "id": "play"}, [["header", {}, [["span", {"id": "clock"}, []], ["button", {"id": "finish"}, ["End round"]], ["span", {"id": "score"}, []]]], ["div", {"id": "stage"}, [["small", {"id": "kind"}, []], ["div", {"id": "question"}, []], ["div", {"id": "ask"}, []]]], ["form", {"id": "form"}, [["input", {"id": "answer", "aria-label": "Answer", "autocomplete": "off", "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "go"}, []], ["button", {"id": "submit", "aria-label": "Submit", "class": "primary"}, ["↵"]], ["button", {"type": "button", "id": "skip"}, ["Skip"]]]], ["div", {"id": "keys"}, []], ["p", {"id": "hint", "role": "status"}, []]]], ["section", {"hidden": "", "id": "done"}, [["small", {"id": "label"}, []], ["h1", {"id": "total"}, []], ["p", {"id": "summary"}, []], ["div", {"class": "row"}, [["button", {"class": "primary", "id": "again"}, ["Again"]], ["button", {"id": "back"}, ["Settings"]]]], ["details", {"id": "review"}, [["summary", {}, ["What did you notice?"]], ["textarea", {"id": "note", "placeholder": "What did it feel like? Where, if anywhere, was there friction?"}, []], ["div", {"class": "row"}, [["button", {"id": "copy"}, ["Copy .human"]], ["button", {"id": "save"}, ["Export JSON"]]]], ["small", {"id": "status"}, []], ["details", {"id": "attempts"}, [["summary", {}, ["Show attempts & reference work"]], ["div", {"id": "items"}, []]]]]]]], ["small", {"id": "warning"}, []]]]]);
+    const compact = document.createElement("style");
+    compact.textContent =
+      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
+    app.append(compact);
+    const size = () => {
+      if (!dialog.open) return;
+      const cap = Math.floor(
+        (window.visualViewport?.height || innerHeight) * 0.88,
+      );
+      const h = Math.min(
+        cap,
+        Math.ceil(
+          nav.offsetHeight + app.querySelector("main").offsetHeight + 2,
+        ),
+      );
+      if (h > 0) frame.style.height = h + "px";
+    };
+    const observer = new ResizeObserver(size);
+    observer.observe(app.querySelector("main"));
+    window.visualViewport?.addEventListener("resize", size);
+    window.addEventListener("resize", size);
+    doc.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape" && !e.isComposing) {
+          e.preventDefault();
+          exit();
+          return;
+        }
+        if (e.key === "Tab") {
+          const list = [
+            ...app.querySelectorAll(
+              "input,textarea,button,select,summary,a[href]",
+            ),
+          ].filter((el) => !el.disabled && el.getClientRects().length);
+          const idx = list.indexOf(app.activeElement);
+          if (
+            list.length &&
+            (idx < 0 ||
+              (e.shiftKey && idx === 0) ||
+              (!e.shiftKey && idx === list.length - 1))
+          ) {
+            e.preventDefault();
+            list[e.shiftKey ? list.length - 1 : 0].focus();
+          }
+        }
+      },
+      true,
+    );
+    app.addEventListener("pointerdown", (e) => {
+      if (
+        running &&
+        ready &&
+        !e
+          .composedPath()
+          .some((el) => el.matches?.("input,textarea,button,select,a,summary"))
+      ) {
+        e.preventDefault();
+        input.focus();
+      }
+    });
+    for (const type of [
+      "keydown",
+      "keypress",
+      "keyup",
+      "beforeinput",
+      "input",
+      "paste",
+      "copy",
+      "click",
+      "pointerdown",
+    ])
+      dialog.addEventListener(type, (e) => e.stopPropagation());
+    const cache = new Map();
+    if (initialPrefs) cache.set("JadanPoll.HumanBench.v1.prefs", initialPrefs);
+    const storage = {
+      getItem: (key) => cache.get(key),
+      setItem(key, value) {
+        cache.set(key, value);
+        if (typeof GM_setValue === "function") GM_setValue(key, value);
+        else if (typeof GM !== "undefined" && GM.setValue)
+          Promise.resolve(GM.setValue(key, value)).catch(() => {
+            $("warning").textContent =
+              "Save unavailable. Export before leaving.";
+          });
+        else $("warning").textContent = "Session only · export before leaving.";
+      },
+    };
+        const $ = (id) => app.getElementById(id),
+      rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+      pick = (a) => a[rand(0, a.length - 1)],
+      digits = (n) => String(n).length;
+    const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
+      version = "0.2.0";
+    $("version").textContent =
+      "v" + version + "   ·   " + ("installed" || "direct copy");
+    const controls = ["mode", "level", "duration", "flash", "lag"];
+    let historyList = [],
+      current,
+      q,
+      memory = [],
+      running = false,
+      timer,
+      reveal,
+      started,
+      deadline,
+      ready;
+    const prefix = "JadanPoll.HumanBench.v1.";
+    function persist(key, data) {
+      try {
+        storage.setItem(prefix + key, JSON.stringify(data));
+      } catch {
+        $("warning").textContent =
+          "Local save unavailable. Export your round before leaving.";
+      }
+    }
+    try {
+      const prefs = JSON.parse(storage.getItem(prefix + "prefs") || "{}");
+      for (const id of controls)
+        if ([...$(id).options].some((o) => o.value === prefs[id]))
+          $(id).value = prefs[id];
+      historyList = JSON.parse(storage.getItem(prefix + "rounds") || "[]");
+      if (!Array.isArray(historyList)) historyList = [];
+    } catch {
+      $("warning").textContent = "History unavailable.";
+    }
+    function describe() {
+      $("intro").textContent =
+        {
+          "RISC-V": "RV32I · Decimal immediates. Enter the register in hex.",
+          x86: "32-bit Intel syntax · Decimal immediates. Enter the register in hex.",
+          "RISC-V + x86":
+            "RV32I or x86 Intel, 32-bit. Decimal immediates, hex answers.",
+          "All assembly":
+            "RV32I, x86 Intel or 6502. Hex answers, 0/1 for carry.",
+          6502: "Trace unsigned bytes in binary mode. Answer in hex, or 0/1 for carry.",
+          "Make 24":
+            "Use each number once with + − × ÷ and parentheses. Enter the expression.",
+          Money:
+            "K = thousand, M = million, B = billion. Answer in the requested unit.",
+          Registers:
+            "Remember each register. The question appears after the last update.",
+          Recall:
+            "Keep the last " + $("lag").value + " correct answers in mind.",
+          "12–20 × 2–12":
+            "Fixed ranges from your Zetamac preset. Level has no effect.",
+          Mixed:
+            "Arithmetic, money, hex, operators and assembly. Memory sequences and Make 24 are separate.",
+        }[$("mode").value] || "";
+    }
+    for (const id of controls) $(id).onchange = describe;
+    describe();
+    function item(prompt, answer, cost, work, extra = {}) {
+      return {
+        prompt,
+        answer: String(answer),
+        points: Math.max(1, Math.round(cost)),
+        work,
+        ask: "",
+        ...extra,
+      };
+    }
+    // Follow one decimal column at a time. The trace starts with the units column.
+    function columns(a, b, sub = false) {
+      let carry = 0,
+        count = 0,
+        trace = "",
+        run = 0,
+        longest = 0;
+      while (a || b) {
+        const x = a % 10,
+          y = b % 10,
+          g = sub ? x < y : x + y >= 10,
+          p = sub ? x === y : x + y === 9;
+        trace += g ? "G" : p ? "P" : "K";
+        carry = Number(g || (p && carry));
+        count += carry;
+        run = carry ? run + 1 : 0;
+        longest = Math.max(longest, run);
+        a = Math.floor(a / 10);
+        b = Math.floor(b / 10);
+      }
+      return { trace, count, longest };
+    }
+    function product(a, b, divide = false) {
+      let subtotal = 0,
+        carries = 0,
+        place = 1;
+      for (const d of [...String(b)].reverse()) {
+        let c = 0;
+        for (const x of [...String(a)].reverse()) {
+          c = Math.floor((Number(x) * Number(d) + c) / 10);
+          if (c) carries++;
+        }
+        const row = a * Number(d) * place;
+        carries += columns(subtotal, row).count;
+        subtotal += row;
+        place *= 10;
+      }
+      const cells = digits(a) * digits(b);
+      return item(
+        divide ? subtotal + " ÷ " + b : a + " × " + b,
+        divide ? a : subtotal,
+        cells + digits(b) - 1 + carries * 0.5 + Number(divide),
+        cells +
+          " digit products · " +
+          carries +
+          " carries" +
+          (divide ? " · inverse" : ""),
+      );
+    }
+    function money(l) {
+      const u = ["", "K", "M", "B"],
+        k = rand(1, 3),
+        a = rand(11, 98),
+        rate = pick([2, 3, 5, 8, 12, 15, 20, 25]),
+        kind = pick(
+          l === 1 ? [0, 1] : l === 2 ? [1, 2, 3, 4] : [2, 3, 4, 5, 6],
+        );
+      const p = a * rate;
+      switch (kind) {
+        case 0:
+          return item(
+            "$" + a / 10 + u[k],
+            a * 100,
+            2,
+            "Move one group of three places",
+            { ask: "How many " + (u[k - 1] || "dollars") + "?" },
+          );
+        case 1:
+          return item(
+            rate + "% of $" + a + u[k],
+            p / 100,
+            product(a, rate).points + 1,
+            "Multiply by " + rate + " and divide by 100",
+            { ask: "Answer in $" + u[k] },
+          );
+        case 2: {
+          const b = pick([1, 2, 4]);
+          return item(
+            "$" + a + "M out of $" + b + "B",
+            a / (10 * b),
+            5,
+            "Convert B to M, divide, multiply by 100",
+            { ask: "What percent?" },
+          );
+        }
+        case 3:
+          return item(
+            "$" + p / 100 + "B ÷ " + rate + "M people",
+            a * 10,
+            5,
+            "B ÷ M introduces a factor of 1000",
+            { ask: "Dollars per person?" },
+          );
+        case 4:
+          return item(
+            "$" + a / 10 + "B + $" + p + "M",
+            a * 100 + p,
+            4,
+            "Align B and M before adding",
+            { ask: "Answer in $M" },
+          );
+        case 5:
+          return item(
+            "$" + (a * (100 + rate)) / 100 + "M after " + rate + "% growth",
+            a,
+            7,
+            "Divide by " + (100 + rate) / 100,
+            { ask: "Original in $M?" },
+          );
+        case 6:
+          return item(
+            rate / 10 + "% of $" + a / 10 + "B",
+            p / 10,
+            product(a, rate).points + 3,
+            "Percent and scale shifts",
+            { ask: "Answer in $M" },
+          );
+      }
+    }
+    // One representation for execution and disassembly. Only the listed opcodes are generated.
+    function execute(program) {
+      let A = 0,
+        X = 0,
+        C = 0,
+        Z = 0,
+        pc = 0,
+        cycles = 0;
+      while (pc < program.length) {
+        if (++cycles > 100) throw Error("Unbounded trace");
+        const [op, n] = program[pc++];
+        switch (op) {
+          case "LDA":
+            A = n;
+            Z = +(A === 0);
+            break;
+          case "LDX":
+            X = n;
+            Z = +(X === 0);
+            break;
+          case "CLC":
+            C = 0;
+            break;
+          case "ADC":
+            A += n + C;
+            C = +(A > 255);
+            A &= 255;
+            Z = +(A === 0);
+            break;
+          case "EOR":
+            A ^= n;
+            Z = +(A === 0);
+            break;
+          case "TAX":
+            X = A;
+            Z = +(X === 0);
+            break;
+          case "INX":
+            X = (X + 1) & 255;
+            Z = +(X === 0);
+            break;
+          case "DEX":
+            X = (X - 1) & 255;
+            Z = +(X === 0);
+            break;
+          case "BNE":
+            if (!Z) pc = n;
+            break;
+          default:
+            throw Error(op);
+        }
+      }
+      return { A, X, C, Z, cycles };
+    }
+    function assembly(l) {
+      const b = rand(1, 20),
+        iterations = l === 3 ? rand(2, 6) : 1;
+      // Sample both sides of the last addition's carry boundary.
+      const boundary = 256 - iterations * b;
+      const a =
+        l === 1
+          ? rand(0, 30)
+          : rand(0, 1)
+            ? rand(boundary, boundary + b - 1)
+            : rand(0, boundary - 1);
+      const program =
+        l === 3
+          ? [
+              ["LDA", a],
+              ["LDX", iterations],
+              ["CLC"],
+              ["ADC", b],
+              ["DEX"],
+              ["BNE", 2],
+              ["EOR", rand(1, 15)],
+            ]
+          : [
+              ["LDA", a],
+              ["CLC"],
+              ["ADC", b],
+              ["TAX"],
+              ["INX"],
+              ...(l === 2 ? [["EOR", rand(1, 63)]] : []),
+            ];
+      const state = execute(program),
+        target = pick(
+          l === 1 ? ["A", "X"] : l === 2 ? ["A", "X", "C"] : ["A", "A", "C"],
+        );
+      const listing = program
+        .map(
+          ([op, n], i) =>
+            (l === 3 && i === 2 ? "loop: " : "      ") +
+            op +
+            (op === "BNE" ? " loop" : n === undefined ? "" : " #$" + hex(n)),
+        )
+        .join("\n");
+      return item(
+        listing,
+        target === "C" ? state.C : hex(state[target]),
+        state.cycles / 2,
+        state.cycles +
+          " instructions · A=$" +
+          hex(state.A) +
+          " X=$" +
+          hex(state.X) +
+          " C=" +
+          state.C,
+        {
+          ask: target + (target === "C" ? " = ?" : " = $ ?"),
+          type: target === "C" ? "number" : "hex",
+        },
+      );
+    }
+    function sequence(l, registers) {
+      const names = registers ? "ABC".slice(0, l === 3 ? 3 : 2) : "A";
+      const data = {},
+        steps = [];
+      for (const n of names) {
+        data[n] = rand(3, l * 12);
+        steps.push(n + " = " + data[n]);
+      }
+      for (let i = 0; i <= l; i++) {
+        const n = pick(names),
+          op = pick(["+", "−", "×"]),
+          v = op === "×" ? 2 : rand(1, 9);
+        const sign = op === "−" && data[n] < v ? "+" : op;
+        data[n] =
+          sign === "+" ? data[n] + v : sign === "×" ? data[n] * v : data[n] - v;
+        steps.push(n + " ← " + n + " " + sign + " " + v);
+      }
+      const target = pick(names),
+        sum = registers && l > 1 && rand(0, 1);
+      return item(
+        steps.join(" → "),
+        sum ? data.A + data.B : data[target],
+        steps.length + Number(sum),
+        JSON.stringify(data),
+        { steps, ask: sum ? "A + B = ?" : target + " = ?" },
+      );
+    }
+    // Evaluate arithmetic using a small grammar, without executing input as JavaScript.
+    function expression(s, numbers) {
+      const tokens =
+        s
+          .replace(/\s/g, "")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .match(/\d+|./g) || [];
+      let i = 0;
+      const used = [];
+      function atom() {
+        const t = tokens[i++];
+        if (t === "(") {
+          const v = sum();
+          if (tokens[i++] !== ")") throw Error();
+          return v;
+        }
+        if (!/^\d+$/.test(t)) throw Error();
+        used.push(+t);
+        return +t;
+      }
+      function term() {
+        let v = atom();
+        while (["*", "/"].includes(tokens[i])) {
+          const op = tokens[i++],
+            n = atom();
+          v = op === "*" ? v * n : v / n;
+        }
+        return v;
+      }
+      function sum() {
+        let v = term();
+        while (["+", "-"].includes(tokens[i])) {
+          const op = tokens[i++],
+            n = term();
+          v = op === "+" ? v + n : v - n;
+        }
+        return v;
+      }
+      try {
+        return (
+          Math.abs(sum() - 24) < 1e-8 &&
+          i === tokens.length &&
+          used.sort().join() === [...numbers].sort().join()
+        );
+      } catch {
+        return false;
+      }
+    }
+    // Keep one witness per multiset. Levels constrain the generated solution path.
+    // Some cards also admit easier paths, which are always accepted.
+    const decks = [[], [], []];
+    function buildDecks() {
+      const seen = new Set();
+      function add(level, numbers, solution) {
+        const key = [...numbers].sort().join(" ");
+        if (seen.has(key) || !expression(solution, numbers)) return;
+        seen.add(key);
+        decks[level - 1].push({ numbers, solution });
+      }
+      for (let level = 1; level <= 3; level++)
+        for (let a = 1; a <= 9; a++)
+          for (let b = 1; b <= 9; b++)
+            for (let c = 1; c <= 9; c++)
+              for (let d = 1; d <= 9; d++) {
+                const n = [a, b, c, d];
+                if (level === 1) {
+                  if (a * b + c + d === 24)
+                    add(1, n, a + "*" + b + "+" + c + "+" + d);
+                  if ((a + b) * (c + d) === 24)
+                    add(1, n, "(" + a + "+" + b + ")*(" + c + "+" + d + ")");
+                } else if (level === 2) {
+                  if ((a * b - c) * d === 24)
+                    add(2, n, "(" + a + "*" + b + "-" + c + ")*" + d);
+                  if ((a + b) * c - d === 24)
+                    add(2, n, "(" + a + "+" + b + ")*" + c + "-" + d);
+                } else if (c % d) {
+                  if (a * d === 24 * (b * d - c))
+                    add(3, n, a + "/(" + b + "-" + c + "/" + d + ")");
+                  if (a * d === 24 * (c - b * d))
+                    add(3, n, a + "/(" + c + "/" + d + "-" + b + ")");
+                  if (a * (b * d - c) === 24 * d)
+                    add(3, n, a + "*(" + b + "-" + c + "/" + d + ")");
+                }
+              }
+    }
+    function make24(l) {
+      if (!decks[0].length) buildDecks();
+      const deck = decks[l - 1],
+        idx = rand(1, deck.length - 1);
+      [deck[0], deck[idx]] = [deck[idx], deck[0]];
+      const { numbers, solution } = deck[0];
+      return item(
+        [...numbers].sort().join("   "),
+        solution,
+        4 * l,
+        "One solution shown. Other valid expressions count.",
+        { numbers, type: "expr", ask: "Make 24" },
+      );
+    }
+    // Generated, bounded register-only programs. Operands are 32-bit unsigned
+    // words. A branch inspects a register on RV32I and the last ZF on x86.
+    function wordTrace(level, isa) {
+      const rv = isa === "RISC-V",
+        a = rv ? "t0" : "eax",
+        b = rv ? "t1" : "ecx",
+        c = rv ? "t2" : "edx";
+      const imm = rand(1, 15),
+        mask = rand(1, 31),
+        seed = rand(1, 31);
+      const init = (r, n) => (rv ? ["addi", r, "zero", n] : ["mov", r, n]);
+      const code = [init(a, seed)];
+      let target = a;
+      if (level === 1) {
+        code.push(rv ? ["addi", b, a, imm] : ["mov", b, a]);
+        if (!rv) code.push(["add", b, imm]);
+        code.push(rv ? ["xori", a, b, mask] : ["xor", a, mask]);
+        target = pick([a, b]);
+      } else if (level === 2) {
+        code.push(init(b, rand(1, 31)));
+        if (rv) {
+          code.push(
+            ["slli", c, a, rand(1, 3)],
+            ["xor", a, c, b],
+            ["addi", b, a, imm],
+          );
+        } else {
+          code.push(
+            ["mov", c, a],
+            ["shl", c, rand(1, 3)],
+            ["xor", c, b],
+            ["add", b, c],
+          );
+        }
+        target = pick(rv ? [a, b, c] : [b, c]);
+      } else {
+        code.push(init(b, rand(2, 5)), init(c, imm));
+        if (rv)
+          code.push(
+            ["add", a, a, c],
+            ["addi", c, c, 1],
+            ["addi", b, b, -1],
+            ["bne", b, "zero", "loop"],
+          );
+        else code.push(["add", a, c], ["inc", c], ["dec", b], ["jnz", "loop"]);
+        target = pick([a, a, c]);
+      }
+      const regs = { zero: 0 };
+      const read = (x) => (typeof x === "number" ? x : regs[x]);
+      let pc = 0,
+        count = 0,
+        zf = false;
+      while (pc < code.length) {
+        if (++count > 64) throw Error("Loop bound");
+        const [op, d, x, y] = code[pc++];
+        let v;
+        switch (op) {
+          case "mov":
+            v = read(x);
+            break;
+          case "addi":
+            v = read(x) + y;
+            break;
+          case "add":
+            v = rv ? read(x) + read(y) : read(d) + read(x);
+            break;
+          case "xor":
+            v = rv ? read(x) ^ read(y) : read(d) ^ read(x);
+            break;
+          case "xori":
+            v = read(x) ^ y;
+            break;
+          case "slli":
+            v = read(x) << y;
+            break;
+          case "shl":
+            v = read(d) << x;
+            break;
+          case "inc":
+            v = read(d) + 1;
+            break;
+          case "dec":
+            v = read(d) - 1;
+            break;
+          case "jnz":
+            if (!zf) pc = 3;
+            continue;
+          case "bne":
+            if (read(d) !== read(x)) pc = 3;
+            continue;
+          default:
+            throw Error(op);
+        }
+        regs[d] = v >>> 0;
+        if (!rv && op !== "mov") zf = regs[d] === 0;
+      }
+      const listing = code
+        .map(
+          ([op, ...args], i) =>
+            (level === 3 && i === 3 ? "loop:\n" : "") +
+            op +
+            " " +
+            args.join(", "),
+        )
+        .join("\n");
+      return item(
+        listing,
+        hex(regs[target]),
+        count / 2,
+        count +
+          " instructions · " +
+          [a, b, c]
+            .filter((r) => r in regs)
+            .map((r) => r + "=0x" + hex(regs[r]))
+            .join(" "),
+        { ask: target + " = 0x ?", type: "hex" },
+      );
+    }
+
+    function generate(mode, l, lag) {
+      if (mode === "RISC-V + x86") mode = pick(["RISC-V", "x86"]);
+      if (mode === "All assembly") mode = pick(["RISC-V", "x86", "6502"]);
+      if (mode === "Mixed")
+        mode = pick([
+          "Add",
+          "Subtract",
+          "Multiply",
+          "Divide",
+          "Money",
+          "Money",
+          "Hex",
+          pick(["6502", "RISC-V", "x86"]),
+          "Missing operator",
+        ]);
+      const a = rand(1, 10 ** (l + 1) - 1),
+        b = rand(1, 10 ** (l + 1) - 1);
+      let t;
+      switch (mode) {
+        case "Add":
+        case "Subtract": {
+          const sub = mode === "Subtract",
+            x = Math.max(a, b),
+            y = Math.min(a, b),
+            c = columns(x, y, sub);
+          t = item(
+            x + (sub ? " − " : " + ") + y,
+            sub ? x - y : x + y,
+            digits(x) + c.count * 0.5 + Math.max(0, c.longest - 1) * 0.5,
+            c.trace +
+              " units first · " +
+              c.count +
+              (sub ? " borrows" : " carries") +
+              " · longest run " +
+              c.longest,
+          );
+          break;
+        }
+        case "12–20 × 2–12":
+          t = product(rand(12, 20), rand(2, 12));
+          break;
+        case "Multiply":
+        case "Divide":
+          t = product(
+            rand(2, 10 ** l - 1),
+            rand(2, l === 1 ? 9 : l === 2 ? 12 : 99),
+            mode === "Divide",
+          );
+          break;
+        case "Money":
+          t = money(l);
+          break;
+        case "Hex": {
+          const n = rand(1, [0, 15, 255, 4095][l]);
+          t = rand(0, 1)
+            ? item("$" + hex(n), n, l + 1, "Base 16 to 10", { ask: "Decimal?" })
+            : item(n + "", hex(n), l + 1, "Base 10 to 16", {
+                ask: "Hex? $",
+                type: "hex",
+              });
+          break;
+        }
+        case "RISC-V":
+        case "x86":
+          t = wordTrace(l, mode);
+          break;
+        case "6502":
+          t = assembly(l);
+          break;
+        case "Registers":
+        case "Chain":
+          t = sequence(l, mode === "Registers");
+          break;
+        case "Recall": {
+          const v = rand(2, 9 * l);
+          if (memory.length < lag)
+            t = item(v + " + " + (a % 30), v + (a % 30), 2, "Seed answer");
+          else {
+            const old = memory.at(-lag),
+              minus = old > v && rand(0, 1);
+            t = item(
+              "ANS[−" + lag + "] " + (minus ? "−" : "+") + " " + v,
+              minus ? old - v : old + v,
+              lag + 2,
+              "Recalled " + old,
+            );
+          }
+          break;
+        }
+        case "Missing operator": {
+          const x = rand(3, 10 ** l),
+            y = rand(2, 9),
+            o = pick(["+", "−", "×", "÷"]);
+          const left = o === "÷" ? x * y : x,
+            result = { "+": x + y, "−": x - y, "×": x * y, "÷": x }[o];
+          t = item(
+            left + " ? " + y + " = " + result,
+            o,
+            l + 1,
+            "Find the operator",
+            { type: "op" },
+          );
+          break;
+        }
+        case "Make 24":
+          t = make24(l);
+          break;
+        default:
+          throw Error(mode);
+      }
+      return { ...t, mode };
+    }
+    function valid(t, s) {
+      s = s.trim();
+      if (t.type === "expr") return expression(s, t.numbers);
+      if (t.type === "op")
+        return (
+          s.replace("-", "−").replace(/[x*]/i, "×").replace("/", "÷") ===
+          t.answer
+        );
+      if (t.type === "hex")
+        return (
+          /^(?:0x|\$)?[\da-f]+$/i.test(s) &&
+          parseInt(s.replace("$", ""), 16) === parseInt(t.answer, 16)
+        );
+      return (
+        /^([0-9]+([.,][0-9]*)?|[.,][0-9]+)$/.test(s) &&
+        Number(s.replace(",", ".")) === Number(t.answer)
+      );
+    }
+    function screen(name) {
+      for (const id of ["setup", "play", "done"]) $(id).hidden = name !== id;
+      frame.contentWindow.scrollTo(0, 0);
+    }
+    const input = $("answer");
+    function next() {
+      const { mode, level, lag, flash } = current.config;
+      q = generate(mode, +level, +lag);
+      ready = false;
+      started = performance.now();
+      $("kind").textContent = q.mode + " · +" + q.points;
+      $("question").className = ["6502", "RISC-V", "x86"].includes(q.mode)
+        ? "code"
+        : "";
+      $("ask").textContent = "";
+      input.value = "";
+      input.readOnly = !!q.steps;
+      input.inputMode =
+        q.type === "expr" || q.type === "hex"
+          ? "text"
+          : q.type === "op"
+            ? "none"
+            : "decimal";
+      $("keys").replaceChildren();
+      for (const key of q.type === "op"
+        ? " +−×÷".trim()
+        : q.type === "hex"
+          ? "ABCDEF"
+          : q.type === "expr"
+            ? "()+−×÷"
+            : "") {
+        const button = doc.createElement("button");
+        button.textContent = key;
+        button.onpointerdown = (e) => e.preventDefault();
+        button.onclick = () => {
+          if (!ready) return;
+          input.setRangeText(
+            key,
+            input.selectionStart,
+            input.selectionEnd,
+            "end",
+          );
+          if (q.type === "op") submit(false);
+          else input.focus();
+        };
+        $("keys").append(button);
+      }
+      const enable = () => {
+        ready = true;
+        input.readOnly = false;
+        $("ask").textContent = q.ask;
+        input.focus();
+      };
+      if (q.steps) {
+        let i = 0;
+        const step = () => {
+          if (i < q.steps.length) {
+            $("question").textContent = q.steps[i++];
+            reveal = setTimeout(step, +flash || 1500);
+          } else {
+            $("question").textContent = "";
+            enable();
+          }
+        };
+        step();
+      } else {
+        $("question").textContent = q.prompt;
+        enable();
+        if (+flash)
+          reveal = setTimeout(() => {
+            $("question").textContent = "•••";
+          }, +flash);
+      }
+    }
+    function tick() {
+      const left = deadline - performance.now();
+      if (left <= 0) return finish();
+      $("clock").textContent = Math.ceil(left / 1000) + "s";
+    }
+    function start() {
+      const config = Object.fromEntries(
+        controls.map((id) => [id, $(id).value]),
+      );
+      persist("prefs", config);
+      current = {
+        version,
+        revision: "installed" || "direct",
+        date: new Date().toISOString(),
+        config,
+        points: 0,
+        rows: [],
+        note: "",
+      };
+      memory = [];
+      running = true;
+      deadline = performance.now() + 1000 * config.duration;
+      screen("play");
+      $("hint").textContent = "";
+      $("score").textContent = "0 pts";
+      tick();
+      timer = setInterval(tick, 100);
+      next();
+    }
+    function submit(skip) {
+      if (!running) return;
+      if (performance.now() >= deadline) return finish();
+      if (!skip && (!ready || !input.value.trim())) return;
+      clearTimeout(reveal);
+      const response = skip ? "" : input.value.trim(),
+        ok = !skip && valid(q, response);
+      current.rows.push({
+        ...q,
+        response,
+        ok,
+        ms: Math.round(performance.now() - started),
+      });
+      if (ok) {
+        current.points += q.points;
+        memory.push(Number(q.answer));
+        memory = memory.slice(-2);
+      } else memory = [];
+      $("score").textContent = current.points + " pts";
+      $("hint").textContent = ok ? "✓ +" + q.points : skip ? "Skipped" : "Miss";
+      next();
+    }
+    function summary(r) {
+      const n = r.rows.filter((x) => x.ok).length;
+      return (
+        n +
+        " / " +
+        r.rows.length +
+        " correct · " +
+        r.elapsed +
+        "s · " +
+        r.config.mode +
+        " · L" +
+        r.config.level
+      );
+    }
+    function renderHistory() {
+      $("history").replaceChildren();
+      historyList.forEach((r, i) => {
+        const b = doc.createElement("button");
+        b.textContent =
+          r.points +
+          " pts · " +
+          r.config.mode +
+          " · " +
+          new Date(r.date).toLocaleString();
+        b.style.cssText = "display:block;margin:6px 0;width:100%";
+        b.onclick = () => {
+          current = historyList[i];
+          for (const id of controls) $(id).value = current.config[id];
+          describe();
+          result();
+        };
+        $("history").append(b);
+      });
+      $("past").hidden = !historyList.length;
+    }
+    function finish() {
+      if (!running) return;
+      running = false;
+      clearInterval(timer);
+      clearTimeout(reveal);
+      input.blur();
+      current.elapsed = Math.min(
+        +current.config.duration,
+        Math.round(
+          +current.config.duration - (deadline - performance.now()) / 1000,
+        ),
+      );
+      historyList = [current, ...historyList].slice(0, 20);
+      persist("rounds", historyList);
+      result();
+    }
+    function result() {
+      screen("done");
+      $("total").textContent = current.points + " pts";
+      $("label").textContent = new Date(current.date).toLocaleString();
+      $("summary").textContent = summary(current);
+      $("review").open = false;
+      $("attempts").open = false;
+      $("items").replaceChildren();
+      $("note").value = current.note;
+      $("status").textContent = "";
+      current.rows.forEach((x, i) => {
+        const el = doc.createElement("article");
+        el.textContent =
+          i +
+          1 +
+          ". " +
+          x.prompt +
+          " " +
+          x.ask +
+          "\n" +
+          (x.ok
+            ? "✓ " + x.response
+            : "× " + (x.response || "skip") + " → " + x.answer) +
+          " · " +
+          (x.ms / 1000).toFixed(2) +
+          "s · +" +
+          (x.ok ? x.points : 0);
+        const small = doc.createElement("small");
+        small.textContent = x.work;
+        el.append(small);
+        $("items").append(el);
+      });
+    }
+    $("note").oninput = () => {
+      current.note = $("note").value;
+      persist("rounds", historyList);
+    };
+    $("copy").onclick = async () => {
+      const data = [
+        "# " + current.date + " · " + summary(current),
+        "# Personal account",
+        current.note,
+        "# Later interpretation (optional)",
+        "",
+        "# Observed attempts",
+        ...current.rows.map(
+          (r, i) =>
+            "# " +
+            (i + 1) +
+            " " +
+            r.prompt.replaceAll("\n", " / ") +
+            " " +
+            r.ask +
+            " → " +
+            (r.response || "skip") +
+            " · " +
+            (r.ok ? "correct" : "expected " + r.answer) +
+            " · " +
+            r.ms +
+            " ms",
+        ),
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(data);
+        $("status").textContent = "Copied. Paste into a .human file.";
+      } catch {
+        download(data, "human", "text/plain");
+        $("status").textContent =
+          "Clipboard unavailable. Requested a .human download.";
+      }
+    };
+    function download(data, ext, mime) {
+      const a = doc.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: mime }));
+      a.download = "Bench." + current.date.replace(/[:]/g, "-") + "." + ext;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }
+    $("save").onclick = () =>
+      download(JSON.stringify(current, null, 2), "json", "application/json");
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      submit(false);
+    };
+    $("skip").onclick = () => submit(true);
+    $("finish").onclick = finish;
+    $("again").onclick = $("start").onclick = start;
+    $("back").onclick = () => {
+      renderHistory();
+      screen("setup");
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && running) finish();
+    });
+    renderHistory();
+
+    if (!initialPrefs) $("duration").value = "30";
+    const latest = document.createElement("a");
+    latest.href =
+      "https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/main/Bench.html";
+    latest.target = "_blank";
+    latest.rel = "noopener noreferrer";
+    latest.textContent = "Latest standalone ↗";
+    $("version").replaceChildren(latest);
+    const restore = async () => {
+      if (!read) return;
+      try {
+        const rounds = await read(prefix + "rounds");
+
+        if (rounds && running) {
+          const saved = JSON.parse(rounds);
+          if (Array.isArray(saved)) {
+            historyList = saved;
+            renderHistory();
+          }
+        }
+      } catch {
+        $("warning").textContent = "Could not restore previous settings.";
+      }
+    };
+    const exit = () => {
+      if (running && current.rows.length) finish();
+      else {
+        running = false;
+        clearInterval(timer);
+        clearTimeout(reveal);
+      }
+      dialog.close();
+      if (
+        previous?.isConnected &&
+        previous !== document.body &&
+        previous !== host
+      )
+        previous.focus({ preventScroll: true });
+    };
+    close.onclick = exit;
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      exit();
+    };
+    dialog.onclick = (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+        exit();
+    };
+    settings.onclick = () => {
+      if (running) {
+        if (current.rows.length) finish();
+        else {
+          running = false;
+          clearInterval(timer);
+          clearTimeout(reveal);
+        }
+      }
+      $("back").click();
+      $("mode").focus();
+    };
+    return () => {
+      dialog.showModal();
+      frame.contentWindow.focus();
+      start();
+      size();
+      restore();
+    };
+  }
 })();
