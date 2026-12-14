@@ -642,6 +642,46 @@
         margin: 10px 0 6px;
       }
     }
+    #setup .moneyHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #536969;
+      font-size: 14px;
+    }
+    #setup #allMoney {
+      color: #006651;
+      border: 0;
+      padding: 8px 0;
+      background: none;
+    }
+    #setup #moneyTypes {
+      display: block;
+    }
+    #setup #moneyTypes label {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 3px 10px;
+      border-bottom: 1px solid #e5ece9;
+      min-height: 45px;
+      padding: 6px 0;
+    }
+    #setup #moneyTypes small {
+      margin: 0;
+      font-weight: 400;
+      font-size: 13px;
+    }
+    @media (max-width: 670px) {
+      #setup #moneyTypes label {
+        grid-template-columns: auto 1fr;
+      }
+      #moneyTypes input {
+        grid-row: 1/3;
+      }
+      #moneyTypes small {
+        grid-column: 2;
+      }
+    }
   </style>
   <main>
     <section id="setup">
@@ -789,18 +829,63 @@
               <small id="reverse"></small>
             </section>
             <section id="pane-money" hidden>
-              <div class="choices">
+              <div class="moneyHeader">
+                Question types<button id="allMoney" type="button">
+                  Select all
+                </button>
+              </div>
+              <div class="choices" id="moneyTypes">
                 <label
-                  ><input type="checkbox" id="cash" value="Money" />Money</label
+                  ><input
+                    type="checkbox"
+                    id="cash0"
+                    value="Convert units"
+                  /><span>Convert units</span><small>$1.2B → M</small></label
+                ><label
+                  ><input
+                    type="checkbox"
+                    id="cash1"
+                    value="Percent of amount"
+                  /><span>Percent of amount</span
+                  ><small>15% of $80M</small></label
+                ><label
+                  ><input
+                    type="checkbox"
+                    id="cash2"
+                    value="Find the percent"
+                  /><span>Find the percent</span
+                  ><small>$7M out of $2B</small></label
+                ><label
+                  ><input type="checkbox" id="cash3" value="Per person" /><span
+                    >Per person</span
+                  ><small>$3B ÷ 150M people</small></label
+                ><label
+                  ><input
+                    type="checkbox"
+                    id="cash4"
+                    value="Add mixed units"
+                  /><span>Add mixed units</span
+                  ><small>$2.4B + $85M</small></label
+                ><label
+                  ><input
+                    type="checkbox"
+                    id="cash5"
+                    value="Before growth"
+                  /><span>Before growth</span
+                  ><small>$96M after +20%</small></label
+                ><label
+                  ><input
+                    type="checkbox"
+                    id="cash6"
+                    value="Fractional percent"
+                  /><span>Fractional percent</span
+                  ><small>0.4% of $3B</small></label
                 >
               </div>
-              <label id="moneySetRow"
-                >Questions<select id="moneySet">
-                  <option value="1">K/M/B & %</option>
-                  <option value="2" selected>Ratios, % & per person</option>
-                  <option value="3">Growth, ratios & scale</option>
-                </select></label
-              ><small>K = thousand · M = million · B = billion</small>
+              <small
+                >Use the requested unit or type K, M or B. For $2M, enter 2M,
+                2000k or 0.002b.</small
+              >
             </section>
             <section id="pane-memory" hidden>
               <div class="choices">
@@ -1011,15 +1096,17 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.4.1";
+      version = "0.4.2";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
+    const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
+    const cashModes = cashIds.map((id) => $(id).value);
     const choices = [
       "add",
       "sub",
       "mul",
       "div",
-      "cash",
+      ...cashIds,
       "hexMode",
       "op",
       "make",
@@ -1030,7 +1117,6 @@
       "mos",
     ];
     const tuning = {
-      moneySet: ["cash"],
       hexSet: ["hexMode"],
       opSet: ["op"],
       makeSet: ["make"],
@@ -1090,7 +1176,13 @@
         Recall: [],
       };
       const modes = old ? legacy[config.mode] || [config.mode] : config.modes;
-      for (const id of choices) $(id).checked = modes.includes($(id).value);
+      const oldMoney = { 1: [0, 1], 2: [1, 2, 3, 4], 3: [2, 3, 4, 5, 6] }[
+        config.moneySet ?? config.level
+      ] || [1, 2, 3, 4];
+      for (const id of choices)
+        $(id).checked =
+          modes.includes($(id).value) ||
+          (modes.includes("Money") && oldMoney.includes(cashIds.indexOf(id)));
       for (const id of controls) {
         const el = $(id);
         if (ranges.includes(id)) {
@@ -1112,7 +1204,7 @@
     let cleared = null;
     const groups = {
       math: ["Arithmetic", "±", ["add", "sub", "mul", "div"]],
-      money: ["Money", "$", ["cash"]],
+      money: ["Money", "$", cashIds],
       memory: ["Memory", "↺", ["chain", "register"]],
       puzzles: ["Puzzles", "?", ["op", "make"]],
       code: ["Assembly", "<>", ["rv", "intel", "mos"]],
@@ -1157,8 +1249,12 @@
           title + (n ? ", " + n + " selected" : ""),
         );
       }
+      const cashCount = cashIds.filter((id) => $(id).checked).length;
+      $("allMoney").textContent =
+        cashCount === cashIds.length ? "Deselect all" : "Select all";
       $("mix").textContent = [
-        ...modes,
+        ...modes.filter((m) => !cashModes.includes(m)),
+        cashCount ? "Money (" + cashCount + ")" : "",
         flash ? "Flash " + $("flash").selectedOptions[0].textContent : "",
         lag ? "Recall " + lag + " back" : "",
       ]
@@ -1233,6 +1329,12 @@
         if (choices.includes(id) || id === "lag") cleared = null;
         describe();
       };
+    $("allMoney").onclick = () => {
+      const on = !cashIds.every((id) => $(id).checked);
+      cashIds.forEach((id) => ($(id).checked = on));
+      cleared = null;
+      describe();
+    };
     $("clear").onclick = () => {
       if (cleared) {
         for (const id of choices) $(id).checked = cleared.ids.includes(id);
@@ -1308,14 +1410,11 @@
           (divide ? " · inverse" : ""),
       );
     }
-    function money(l) {
+    function money(kind) {
       const u = ["", "K", "M", "B"],
         k = rand(1, 3),
         a = rand(11, 98),
-        rate = pick([2, 3, 5, 8, 12, 15, 20, 25]),
-        kind = pick(
-          l === 1 ? [0, 1] : l === 2 ? [1, 2, 3, 4] : [2, 3, 4, 5, 6],
-        );
+        rate = pick([2, 3, 5, 8, 12, 15, 20, 25]);
       const p = a * rate;
       switch (kind) {
         case 0:
@@ -1324,7 +1423,10 @@
             a * 100,
             2,
             "Move one group of three places",
-            { ask: "How many " + (u[k - 1] || "dollars") + "?" },
+            {
+              unit: u[k - 1],
+              ask: "How many " + (u[k - 1] || "dollars") + "?",
+            },
           );
         case 1:
           return item(
@@ -1332,7 +1434,7 @@
             p / 100,
             product(a, rate).points + 1,
             "Multiply by " + rate + " and divide by 100",
-            { ask: "Answer in $" + u[k] },
+            { unit: u[k], ask: "Answer in $" + u[k] },
           );
         case 2: {
           const b = pick([1, 2, 4]);
@@ -1341,7 +1443,7 @@
             a / (10 * b),
             5,
             "Convert B to M, divide, multiply by 100",
-            { ask: "What percent?" },
+            { unit: "%", ask: "What percent?" },
           );
         }
         case 3:
@@ -1350,7 +1452,7 @@
             a * 10,
             5,
             "B ÷ M introduces a factor of 1000",
-            { ask: "Dollars per person?" },
+            { unit: "", ask: "Dollars per person?" },
           );
         case 4:
           return item(
@@ -1358,7 +1460,7 @@
             a * 100 + p,
             4,
             "Align B and M before adding",
-            { ask: "Answer in $M" },
+            { unit: "M", ask: "Answer in $M" },
           );
         case 5:
           return item(
@@ -1366,7 +1468,7 @@
             a,
             7,
             "Divide by " + (100 + rate) / 100,
-            { ask: "Original in $M?" },
+            { unit: "M", ask: "Original in $M?" },
           );
         case 6:
           return item(
@@ -1374,7 +1476,7 @@
             p / 10,
             product(a, rate).points + 3,
             "Percent and scale shifts",
-            { ask: "Answer in $M" },
+            { unit: "M", ask: "Answer in $M" },
           );
       }
     }
@@ -1745,6 +1847,8 @@
             tuning[key].some((id) => $(id).value === mode),
           )
         ] || 2;
+      if (cashModes.includes(mode))
+        return { ...money(cashModes.indexOf(mode)), mode };
       const lag = +cfg.lag;
       let t;
       switch (mode) {
@@ -1779,9 +1883,7 @@
             mode === "Divide",
           );
           break;
-        case "Money":
-          t = money(l);
-          break;
+
         case "Hex": {
           const n = rand(1, [0, 15, 255, 4095][l]);
           t = rand(0, 1)
@@ -1840,7 +1942,17 @@
                 base16 ? hex(answer) : answer,
                 lag + 2,
                 "Recalled " + previous.answer,
-                base16 ? { type: "hex", ask: "Hex? 0x" } : {},
+                base16
+                  ? { type: "hex", ask: "Hex? 0x" }
+                  : previous.unit !== undefined
+                    ? {
+                        unit: previous.unit,
+                        ask:
+                          "Use " +
+                          (previous.unit || "dollars") +
+                          " for both terms",
+                      }
+                    : {},
               );
             }
           }
@@ -1869,8 +1981,29 @@
       }
       return { ...t, mode };
     }
+    // Compare decimal strings at a common scale without floating-point rounding.
+    function scaledDecimal(text, unit) {
+      const [whole, frac = ""] = text.replace(",", ".").split(".");
+      const shift = { "": 0, K: 3, M: 6, B: 9, "%": 0 }[unit];
+      const digits = (whole + frac).replace(/^0+/, "");
+      if (!digits) return "0";
+      const mantissa = digits.replace(/0+$/, "");
+      return (
+        mantissa + "e" + (shift - frac.length + digits.length - mantissa.length)
+      );
+    }
+    function validMoney(t, s) {
+      const m = s.match(/^(\$)?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*([kmb%]?)$/i);
+      if (!m) return false;
+      const suffix = m[3].toUpperCase();
+      if (t.unit === "%" ? m[1] || (suffix && suffix !== "%") : suffix === "%")
+        return false;
+      const unit = suffix || (m[1] ? "" : t.unit);
+      return scaledDecimal(m[2], unit) === scaledDecimal(t.answer, t.unit);
+    }
     function valid(t, s) {
       s = s.trim();
+      if (t.unit !== undefined) return validMoney(t, s);
       if (t.type === "expr") return expression(s, t.numbers);
       if (t.type === "op")
         return (
@@ -1892,14 +2025,44 @@
       window.scrollTo(0, 0);
     }
     const input = $("answer");
-    const speedModes = new Set(["Add", "Subtract", "Multiply", "Divide"]);
+    const speedModes = new Set([
+      "Add",
+      "Subtract",
+      "Multiply",
+      "Divide",
+      ...cashModes,
+    ]);
+    let pendingUnit;
     function acceptArithmetic(event) {
-      if (!running || !ready || event.isComposing || !speedModes.has(q.mode)) return;
-      if (valid(q, input.value)) submit(false);
+      clearTimeout(pendingUnit);
+      if (
+        !running ||
+        !ready ||
+        event.isComposing ||
+        !(speedModes.has(q.mode) || q.unit !== undefined)
+      )
+        return;
+      if (!valid(q, input.value)) return;
+      // A bare coefficient may still grow into another equivalent unit.
+      if (
+        q.unit !== undefined &&
+        event.type !== "submit" &&
+        !/[kmb%]$/i.test(input.value.trim())
+      ) {
+        const question = q;
+        pendingUnit = setTimeout(
+          () => {
+            if (running && ready && q === question && valid(q, input.value))
+              submit(false);
+          },
+          Math.min(320, Math.max(0, deadline - performance.now() - 50)),
+        );
+      } else submit(false);
     }
     input.addEventListener("input", acceptArithmetic);
     input.addEventListener("compositionend", acceptArithmetic);
     function next() {
+      clearTimeout(pendingUnit);
       $("finish").textContent = current.rows.length ? "End round" : "Settings";
       const { modes, lag, flash } = current.config;
       let mode;
@@ -1922,7 +2085,7 @@
           : q.type === "expr"
             ? "Expression"
             : "Answer";
-      $("submit").hidden = speedModes.has(q.mode);
+      $("submit").hidden = speedModes.has(q.mode) || q.unit !== undefined;
       $("submit").disabled = !!q.steps;
       $("submit").tabIndex = q.type === "op" ? -1 : 0;
       input.tabIndex = q.type === "op" ? -1 : 0;
@@ -1939,13 +2102,17 @@
             ? "none"
             : "decimal";
       $("keys").replaceChildren();
-      for (const key of q.type === "op"
-        ? " +−×÷".trim()
-        : q.type === "hex"
-          ? "ABCDEF"
-          : q.type === "expr"
-            ? "()+−×÷"
-            : "") {
+      for (const key of q.unit !== undefined
+        ? q.unit === "%"
+          ? "%"
+          : "KMB"
+        : q.type === "op"
+          ? " +−×÷".trim()
+          : q.type === "hex"
+            ? "ABCDEF"
+            : q.type === "expr"
+              ? "()+−×÷"
+              : "") {
         const button = document.createElement("button");
         button.textContent = key;
         button.onpointerdown = (e) => e.preventDefault();
@@ -1954,6 +2121,13 @@
           if (q.type === "op") {
             input.value = key;
             submit(false);
+            return;
+          }
+          if (q.unit !== undefined) {
+            if (!input.value.trim()) return;
+            input.value = input.value.trim().replace(/[kmb%]$/i, "") + key;
+            input.focus();
+            acceptArithmetic({ type: "suffix" });
             return;
           }
           input.setRangeText(
@@ -2109,6 +2283,7 @@
     function finish() {
       if (!running) return;
       running = false;
+      clearTimeout(pendingUnit);
       clearInterval(timer);
       clearTimeout(reveal);
       input.blur();
@@ -2234,13 +2409,15 @@
     };
     $("form").onsubmit = (e) => {
       e.preventDefault();
-      if (running && speedModes.has(q.mode)) return acceptArithmetic(e);
+      if (running && (speedModes.has(q.mode) || q.unit !== undefined))
+        return acceptArithmetic(e);
       submit(false);
     };
     $("skip").onclick = () => submit(true);
     $("finish").onclick = () => {
       if (current.rows.length) return finish();
       running = false;
+      clearTimeout(pendingUnit);
       clearInterval(timer);
       clearTimeout(reveal);
       input.blur();

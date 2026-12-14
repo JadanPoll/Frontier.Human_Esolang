@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.4.1
+// @version      0.4.2
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -128,7 +128,7 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.4.1";
+    title.textContent = "Mental Bench · 0.4.2";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, close);

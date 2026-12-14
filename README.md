@@ -12,6 +12,10 @@ The userscript runs on ordinary HTTP and HTTPS pages where the manager grants ac
 
 If you installed the old Zetamac shortcut, replace it with the new script and enable site access. The bundled version follows manager updates. **Latest standalone** checks GitHub on launch using the [tree viewer’s approach](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html). Bookmark the Play link above. A commit-specific URL stays pinned. A failed version check leaves a warning on the branch copy.
 
+### Money
+
+Select any combination of the seven question types. A bare number uses the unit named in the prompt. An explicit suffix overrides that unit. For $2M, enter `2` when asked for millions, `2m`, `2000K`, `.002b` or `$2000000`. The K/M/B keys work with a numeric keyboard. Percent questions accept a number with or without %. A correct suffix advances immediately. Bare money answers wait up to 320 ms for continued typing. Enter accepts a correct value immediately.
+
 ## Record an account
 
 After the round, open **What did you notice?** to write freely. **Review answers** opens separately. Browsing history leaves the current setup intact. **Replay settings** starts a new round using the selected mix and ranges. Copy the entry into a `.human` file or export the session as JSON. Keep your original words separate from later explanations. Existing example accounts are suggestions to read afterward.
@@ -26,7 +30,7 @@ After the round, open **What did you notice?** to write freely. **Review answers
 
 <details><summary>Practice controls</summary>
 
-Add, Subtract, Multiply and Divide advance as soon as the answer matches. Keep typing or correct mistakes without a penalty. Skip moves on for zero points. Operator taps submit immediately. For other drills use Enter or ↵. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
+Add, Subtract, Multiply and Divide advance as soon as the answer matches. Keep typing or correct mistakes without a penalty. Skip moves on for zero points. Operator taps submit immediately. For drills outside arithmetic, money and operators use Enter or ↵. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
 
 Open **Flash & recall** to change exposure or reuse an earlier answer. Recall defaults to **None**. Choose one or two to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
 
