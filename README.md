@@ -6,9 +6,9 @@ How do I actually compute something in my head? Each `.human` file holds a long-
 
 ## Quick practice while reading
 
-Tap the translucent **∑** for a round with your last settings (30 seconds on first use). Drag it out of the way. Before the first answer, tap **Settings** to choose any mix. Once you submit or skip, **End round** takes you to the score. Open **More** for money, puzzles, memory, hex and assembly (RV32I, x86 Intel, 6502). Press Start to remember the mix. Each checked mode appears once per shuffled cycle. Use **×** or Escape to return to reading.
+Tap the translucent **∑** for a round with your last settings (30 seconds on first use). Drag it out of the way. Before the first answer, tap **Settings** to choose any mix. Once you submit or skip, **End round** takes you to the score. Choose a family in the sidebar. Counts show how many exercises are selected in each family. Changing families keeps your mix. Duration and Start stay at the bottom. Press Start to remember the mix. Each checked mode appears once per shuffled cycle. Use **×** or Escape to return to reading.
 
-The userscript runs on ordinary HTTP and HTTPS pages where the manager grants access. The button and drill each have a local frame to isolate taps, typing and keyboard shortcuts from page listeners. Sites that dismiss their UI on focus loss can still do so. Practice requires no remote page load. Settings and the last 20 rounds use manager storage when available. The standalone page has its own history.
+The userscript runs on ordinary HTTP and HTTPS pages where the manager grants access. The drill opens along the right edge. The button and drill each have a local frame to isolate taps, typing and keyboard shortcuts from page listeners. Sites that dismiss their UI on focus loss can still do so. Practice requires no remote page load. Settings and the last 20 rounds use manager storage when available. The standalone page has its own history.
 
 If you installed the old Zetamac shortcut, replace it with the new script and enable site access. The bundled version follows manager updates. **Latest standalone** checks GitHub on launch using the [tree viewer’s approach](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html). Bookmark the Play link above. A commit-specific URL stays pinned. A failed version check leaves a warning on the branch copy.
 
@@ -26,7 +26,7 @@ After the round, open **What did you notice?** to write freely. **Review answers
 
 <details><summary>Practice controls</summary>
 
-Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. Individual menus under **More** show the task, range or number of updates.
+Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
 
 Open **Flash & recall** to change exposure or reuse an earlier answer. Recall defaults to **None**. Choose one or two to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
 
