@@ -12,7 +12,7 @@ The tables are a menu of prompts. **Play** names an existing mode. **Idea** mark
 
 | Family | First prompt | Change one thing | Availability |
 |---|---|---|---|
-| Familiar products | 17 × 8 | Same factors in reverse order | Play · fixed preset, reverse is an idea |
+| Familiar products | 17 × 8 | Same factors in reverse order | Play · Multiply, swap the ranges |
 | Column addition | 123 + 234 | 127 + 235 | Play · Add |
 | Carry pattern | 555 + 555 | 543 + 457 | Play · Add |
 | Long borrowing | 864 − 321 | 804 − 327 | Play · Subtract |

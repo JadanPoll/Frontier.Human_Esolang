@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.2.0
+// @version      0.3.0
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -129,7 +129,7 @@
     const title = document.createElement("span");
     const settings = document.createElement("button"),
       close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.2.0";
+    title.textContent = "Mental Bench · 0.3.0";
     settings.textContent = "Settings";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
@@ -144,7 +144,7 @@
         appendLayout(el,nested);parent.append(el);
       }
     }
-    appendLayout(app, [["style", {}, ["\n    * {\n      box-sizing: border-box;\n    }\n    :host {\n      margin: 0;\n      background: #f8faf8;\n      color: #182f30;\n      font: 17px system-ui;\n      font-variant-numeric: tabular-nums;\n    }\n    main {\n      width: min(92%, 510px);\n      margin: clamp(22px, 12vh, 120px) auto 32px;\n    }\n    h1 {\n      font-size: 38px;\n      letter-spacing: -1.7px;\n      margin: 12px 0 28px;\n    }\n    small,\n    summary,\n    #hint,\n    footer {\n      font-size: 14px;\n      color: #536969;\n    }\n    small {\n      display: block;\n    }\n    button,\n    select,\n    input,\n    textarea {\n      border: 1px solid #cddbd7;\n      border-radius: 12px;\n      padding: 12px;\n      font: inherit;\n      background: white;\n      color: inherit;\n      min-width: 0;\n    }\n    button,\n    summary,\n    select {\n      cursor: pointer;\n      touch-action: manipulation;\n    }\n    button:active {\n      transform: translateY(1px);\n    }\n    button.primary {\n      background: #006651;\n      color: white;\n      border-color: #006651;\n      font-weight: 600;\n      flex: 1;\n    }\n    label,\n    header,\n    form,\n    .row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 9px;\n      margin: 12px 0;\n    }\n    select {\n      width: 62%;\n    }\n    summary {\n      padding: 10px 0;\n    }\n    details {\n      margin: 14px 0;\n    }\n    #start {\n      width: 100%;\n    }\n    footer {\n      text-align: center;\n      margin-top: 18px;\n    }\n    header {\n      font-weight: 600;\n    }\n    #clock {\n      color: #006651;\n    }\n    #question {\n      font: 600 clamp(24px, 6vw, 36px) / 1.32 system-ui;\n      white-space: pre-wrap;\n      margin: 12px 0;\n      overflow-wrap: anywhere;\n    }\n    #question.code {\n      font: 600 19px/1.28 monospace;\n      text-align: left;\n      display: inline-block;\n    }\n    #stage {\n      text-align: center;\n      margin: 6vh 0 20px;\n    }\n    #ask {\n      font-weight: 600;\n    }\n    #answer {\n      width: 100%;\n      font-size: 24px;\n      text-align: center;\n    }\n    #submit {\n      font-size: 22px;\n    }\n    #keys {\n      display: flex;\n      gap: 5px;\n      justify-content: center;\n    }\n    #keys button {\n      flex: 1;\n    }\n    #keys:empty {\n      display: none;\n    }\n    #hint {\n      text-align: center;\n      min-height: 1.5em;\n    }\n    #finish {\n      border: 0;\n      background: none;\n      color: #536969;\n      font-size: 14px;\n    }\n    article {\n      border-top: 1px solid #dbe4df;\n      padding: 12px 0;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    textarea {\n      width: 100%;\n      min-height: 85px;\n      margin: 10px 0;\n    }\n    a {\n      color: #006651;\n    }\n    @media (max-height: 650px) {\n      main {\n        margin-top: 10px;\n      }\n      #stage {\n        margin: 8px 0;\n      }\n      #question.code {\n        font-size: 16px;\n      }\n    }\n  "]], ["main", {}, [["section", {"id": "setup"}, [["small", {"id": "version"}, []], ["h1", {}, ["Mental Bench"]], ["label", {}, ["Practice", ["select", {"id": "mode"}, [["option", {}, ["Mixed"]], ["option", {}, ["12–20 × 2–12"]], ["option", {}, ["Add"]], ["option", {}, ["Subtract"]], ["option", {}, ["Multiply"]], ["option", {}, ["Divide"]], ["option", {}, ["Money"]], ["option", {}, ["Recall"]], ["option", {}, ["Registers"]], ["option", {}, ["Chain"]], ["optgroup", {"label": "Assembly"}, [["option", {}, ["RISC-V"]], ["option", {}, ["x86"]], ["option", {}, ["RISC-V + x86"]], ["option", {}, ["6502"]], ["option", {}, ["All assembly"]]]], ["option", {}, ["Hex"]], ["option", {}, ["Missing operator"]], ["option", {}, ["Make 24"]]]]]], ["label", {}, ["Level", ["select", {"id": "level"}, [["option", {"value": "1"}, ["1 · Familiar"]], ["option", {"selected": "", "value": "2"}, ["2 · Stretch"]], ["option", {"value": "3"}, ["3 · Deep"]]]]]], ["label", {}, ["Round", ["select", {"id": "duration"}, [["option", {}, ["30"]], ["option", {}, ["60"]], ["option", {"selected": ""}, ["120"]], ["option", {}, ["300"]]]], "s"]], ["details", {}, [["summary", {}, ["Exposure & recall"]], ["label", {}, ["Show prompt", ["select", {"id": "flash"}, [["option", {"value": "0"}, ["Until answered"]], ["option", {"value": "3000"}, ["3 seconds"]], ["option", {"value": "1500"}, ["1.5 seconds"]], ["option", {"value": "750"}, ["750 ms"]], ["option", {"value": "400"}, ["400 ms"]]]]]], ["label", {}, ["Recall lag", ["select", {"id": "lag"}, [["option", {"value": "1"}, ["One answer"]], ["option", {"value": "2"}, ["Two answers"]]]]]], ["small", {}, ["Recall uses your last correct answers. A miss resets the sequence.\n          Registers and Chain always hide each step. Flash hides the other\n          prompts after the selected time."]]]], ["p", {"id": "intro"}, []], ["button", {"class": "primary", "id": "start"}, ["Start"]], ["details", {"id": "past"}, [["summary", {}, ["History"]], ["div", {"id": "history"}, []]]]]], ["section", {"hidden": "", "id": "play"}, [["header", {}, [["span", {"id": "clock"}, []], ["button", {"id": "finish"}, ["End round"]], ["span", {"id": "score"}, []]]], ["div", {"id": "stage"}, [["small", {"id": "kind"}, []], ["div", {"id": "question"}, []], ["div", {"id": "ask"}, []]]], ["form", {"id": "form"}, [["input", {"id": "answer", "aria-label": "Answer", "autocomplete": "off", "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "go"}, []], ["button", {"id": "submit", "aria-label": "Submit", "class": "primary"}, ["↵"]], ["button", {"type": "button", "id": "skip"}, ["Skip"]]]], ["div", {"id": "keys"}, []], ["p", {"id": "hint", "role": "status"}, []]]], ["section", {"hidden": "", "id": "done"}, [["small", {"id": "label"}, []], ["h1", {"id": "total"}, []], ["p", {"id": "summary"}, []], ["div", {"class": "row"}, [["button", {"class": "primary", "id": "again"}, ["Again"]], ["button", {"id": "back"}, ["Settings"]]]], ["details", {"id": "review"}, [["summary", {}, ["What did you notice?"]], ["textarea", {"id": "note", "placeholder": "What did it feel like? Where, if anywhere, was there friction?"}, []], ["div", {"class": "row"}, [["button", {"id": "copy"}, ["Copy .human"]], ["button", {"id": "save"}, ["Export JSON"]]]], ["small", {"id": "status"}, []], ["details", {"id": "attempts"}, [["summary", {}, ["Show attempts & reference work"]], ["div", {"id": "items"}, []]]]]]]], ["small", {"id": "warning"}, []]]]]);
+    appendLayout(app, [["style", {}, ["\n    * {\n      box-sizing: border-box;\n    }\n    :host {\n      margin: 0;\n      background: #f8faf8;\n      color: #182f30;\n      font: 17px system-ui;\n      font-variant-numeric: tabular-nums;\n    }\n    main {\n      width: min(92%, 510px);\n      margin: clamp(22px, 12vh, 120px) auto 32px;\n    }\n    h1 {\n      font-size: 38px;\n      letter-spacing: -1.7px;\n      margin: 12px 0 28px;\n    }\n    small,\n    summary,\n    #hint,\n    footer {\n      font-size: 14px;\n      color: #536969;\n    }\n    small {\n      display: block;\n    }\n    button,\n    select,\n    input,\n    textarea {\n      border: 1px solid #cddbd7;\n      border-radius: 12px;\n      padding: 12px;\n      font: inherit;\n      background: white;\n      color: inherit;\n      min-width: 0;\n    }\n    button,\n    summary,\n    select {\n      cursor: pointer;\n      touch-action: manipulation;\n    }\n    button:active {\n      transform: translateY(1px);\n    }\n    button.primary {\n      background: #006651;\n      color: white;\n      border-color: #006651;\n      font-weight: 600;\n      flex: 1;\n    }\n    label,\n    header,\n    form,\n    .row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 9px;\n      margin: 12px 0;\n    }\n    select {\n      width: 62%;\n    }\n    summary {\n      padding: 10px 0;\n    }\n    details {\n      margin: 14px 0;\n    }\n    #start {\n      width: 100%;\n    }\n    footer {\n      text-align: center;\n      margin-top: 18px;\n    }\n    header {\n      font-weight: 600;\n    }\n    #clock {\n      color: #006651;\n    }\n    #question {\n      font: 600 clamp(24px, 6vw, 36px) / 1.32 system-ui;\n      white-space: pre-wrap;\n      margin: 12px 0;\n      overflow-wrap: anywhere;\n    }\n    #question.code {\n      font: 600 19px/1.28 monospace;\n      text-align: left;\n      display: inline-block;\n    }\n    #stage {\n      text-align: center;\n      margin: 6vh 0 20px;\n    }\n    #ask {\n      font-weight: 600;\n    }\n    #answer {\n      width: 100%;\n      font-size: 24px;\n      text-align: center;\n    }\n    #submit {\n      font-size: 22px;\n    }\n    #keys {\n      display: flex;\n      gap: 5px;\n      justify-content: center;\n    }\n    #keys button {\n      flex: 1;\n    }\n    #keys:empty {\n      display: none;\n    }\n    #hint {\n      text-align: center;\n      min-height: 1.5em;\n    }\n    #finish {\n      border: 0;\n      background: none;\n      color: #536969;\n      font-size: 14px;\n    }\n    article {\n      border-top: 1px solid #dbe4df;\n      padding: 12px 0;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    textarea {\n      width: 100%;\n      min-height: 85px;\n      margin: 10px 0;\n    }\n    a {\n      color: #006651;\n    }\n    @media (max-height: 650px) {\n      main {\n        margin-top: 10px;\n      }\n      #stage {\n        margin: 8px 0;\n      }\n      #question.code {\n        font-size: 16px;\n      }\n    }\n    #setup h1 {\n      font-size: 28px;\n      margin: 4px 0 12px;\n      letter-spacing: -1px;\n    }\n    #setup {\n      font-size: 16px;\n    }\n    #setup select {\n      padding: 5px 7px;\n      min-height: 34px;\n      width: auto;\n      max-width: 66%;\n      font-size: 16px;\n      border-radius: 7px;\n    }\n    #setup label {\n      margin: 4px 0;\n      min-height: 34px;\n    }\n    #setup .choices {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 0 18px;\n      align-items: center;\n    }\n    #setup .choices label {\n      justify-content: flex-start;\n      gap: 6px;\n      margin: 0;\n      cursor: pointer;\n    }\n    #setup input[type=\"checkbox\"] {\n      width: 18px;\n      height: 18px;\n      margin: 0;\n      padding: 0;\n      accent-color: #006651;\n    }\n    #setup .bounds {\n      display: grid;\n      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;\n      gap: 5px;\n      align-items: center;\n      max-width: 375px;\n      margin: 2px 0 8px;\n    }\n    #setup .bounds input {\n      padding: 5px 1px;\n      font-size: 16px;\n      text-align: center;\n      width: 100%;\n      border-radius: 6px;\n      font-variant-numeric: tabular-nums;\n      appearance: textfield;\n    }\n    #setup .bounds input::-webkit-inner-spin-button {\n      appearance: none;\n    }\n    #setup [hidden] {\n      display: none !important;\n    }\n    #setup details {\n      margin: 6px 0;\n    }\n    #setup summary {\n      font-size: 15px;\n      padding: 8px 0;\n    }\n    #setup .group {\n      border-top: 1px solid #dce5e0;\n      padding-top: 5px;\n      margin-top: 5px;\n    }\n    #setup .quiet {\n      margin-left: auto;\n      background: none;\n      border: 0;\n      color: #006651;\n      font-size: 14px;\n      padding: 6px;\n    }\n    #setup #intro {\n      font-size: 14px;\n      color: #933900;\n      margin: 6px 0;\n    }\n    #setup #intro:empty {\n      display: none;\n    }\n    #setup #start {\n      margin-top: 10px;\n    }\n    #setup input:invalid {\n      border-color: #ad4820;\n    }\n    main:has(#setup:not([hidden])) {\n      margin-top: clamp(12px, 4vh, 42px);\n    }\n  "]], ["main", {}, [["section", {"id": "setup"}, [["small", {"id": "version"}, []], ["h1", {}, ["Mental Bench"]], ["div", {"class": "choices"}, [["small", {}, ["Practice"]], ["button", {"type": "button", "class": "quiet", "id": "clear"}, ["Clear"]]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "add", "value": "Add", "checked": ""}, []], "Add"]], ["label", {}, [["input", {"type": "checkbox", "id": "sub", "value": "Subtract", "checked": ""}, []], "Subtract"]]]], ["div", {"class": "bounds", "id": "aBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a0", "aria-label": "+ left minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a1", "aria-label": "+ left maximum", "value": "100"}, []], ["b", {}, ["+"]], ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a2", "aria-label": "+ right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a3", "aria-label": "+ right maximum", "value": "100"}, []]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "mul", "value": "Multiply", "checked": ""}, []], "Multiply"]], ["label", {}, [["input", {"type": "checkbox", "id": "div", "value": "Divide", "checked": ""}, []], "Divide"]]]], ["div", {"class": "bounds", "id": "mBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m0", "aria-label": "× left minimum", "value": "12"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m1", "aria-label": "× left maximum", "value": "20"}, []], ["b", {}, ["×"]], ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m2", "aria-label": "× right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m3", "aria-label": "× right maximum", "value": "12"}, []]]], ["small", {"id": "reverse"}, ["Subtraction reverses sums. Division reverses products."]], ["details", {"class": "group", "id": "more"}, [["summary", {"id": "moreTitle"}, ["More practice"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "cash", "value": "Money"}, []], "Money"]], ["label", {}, [["input", {"type": "checkbox", "id": "hexMode", "value": "Hex"}, []], "Hex"]], ["label", {}, [["input", {"type": "checkbox", "id": "op", "value": "Missing operator"}, []], "Missing\n            operator"]], ["label", {}, [["input", {"type": "checkbox", "id": "make", "value": "Make 24"}, []], "Make 24"]], ["label", {}, [["input", {"type": "checkbox", "id": "chain", "value": "Chain"}, []], "Chain"]], ["label", {}, [["input", {"type": "checkbox", "id": "register", "value": "Registers"}, []], "Registers"]]]], ["label", {"id": "moneySetRow"}, ["Money", ["select", {"id": "moneySet"}, [["option", {"value": "1"}, ["K/M/B & %"]], ["option", {"value": "2", "selected": ""}, ["Ratios, % & per person"]], ["option", {"value": "3"}, ["Growth, ratios & scale"]]]]]], ["label", {"id": "hexSetRow"}, ["Hex", ["select", {"id": "hexSet"}, [["option", {"value": "1"}, ["1–15"]], ["option", {"value": "2", "selected": ""}, ["1–255"]], ["option", {"value": "3"}, ["1–4095"]]]]]], ["label", {"id": "opSetRow"}, ["Missing operator", ["select", {"id": "opSet"}, [["option", {"value": "1"}, ["3–10 with 2–9"]], ["option", {"value": "2", "selected": ""}, ["3–100 with 2–9"]], ["option", {"value": "3"}, ["3–1000 with 2–9"]]]]]], ["label", {"id": "makeSetRow"}, ["Make 24", ["select", {"id": "makeSet"}, [["option", {"value": "1"}, ["Sums & products"]], ["option", {"value": "2", "selected": ""}, ["Grouping & subtraction"]], ["option", {"value": "3"}, ["Fractional steps"]]]]]], ["label", {"id": "chainSetRow"}, ["Chain", ["select", {"id": "chainSet"}, [["option", {"value": "1"}, ["2 updates"]], ["option", {"value": "2", "selected": ""}, ["3 updates"]], ["option", {"value": "3"}, ["4 updates"]]]]]], ["label", {"id": "regSetRow"}, ["Registers", ["select", {"id": "regSet"}, [["option", {"value": "1"}, ["2 values · 2 updates"]], ["option", {"value": "2", "selected": ""}, ["2 values · 3 updates"]], ["option", {"value": "3"}, ["3 values · 4 updates"]]]]]], ["small", {"class": "group"}, ["Assembly · hexadecimal answers"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "rv", "value": "RISC-V"}, []], "RISC-V"]], ["label", {}, [["input", {"type": "checkbox", "id": "intel", "value": "x86"}, []], "x86"]], ["label", {}, [["input", {"type": "checkbox", "id": "mos", "value": "6502"}, []], "6502"]]]], ["label", {"id": "wordSetRow"}, ["RV32I / x86", ["select", {"id": "wordSet"}, [["option", {"value": "1"}, ["Two registers"]], ["option", {"value": "2", "selected": ""}, ["Shifts & XOR"]], ["option", {"value": "3"}, ["Loops · 2–5 passes"]]]]]], ["label", {"id": "byteSetRow"}, ["6502", ["select", {"id": "byteSet"}, [["option", {"value": "1"}, ["A & X"]], ["option", {"value": "2", "selected": ""}, ["XOR & carry"]], ["option", {"value": "3"}, ["Loops · 2–6 passes"]]]]]]]], ["div", {"class": "group"}, [["label", {}, ["Round", ["select", {"id": "duration"}, [["option", {"value": "30"}, ["30 s"]], ["option", {"value": "60"}, ["60 s"]], ["option", {"selected": "", "value": "120"}, ["120 s"]], ["option", {"value": "300"}, ["300 s"]]]]]], ["label", {}, ["Show prompt", ["select", {"id": "flash"}, [["option", {"value": "0"}, ["Until answered"]], ["option", {"value": "3000"}, ["3 s"]], ["option", {"value": "1500"}, ["1.5 s"]], ["option", {"value": "750"}, ["750 ms"]], ["option", {"value": "400"}, ["400 ms"]]]]]], ["label", {}, ["Recall lag", ["select", {"id": "lag"}, [["option", {"value": "0", "selected": ""}, ["None"]], ["option", {"value": "1"}, ["1 answer back"]], ["option", {"value": "2"}, ["2 answers back"]]]]]], ["small", {"id": "recallHelp", "hidden": ""}, ["Use the answer one or two turns back. Misses and skips reset recall.\n          Clear all modes for recall alone."]], ["small", {"id": "sequenceHelp", "hidden": ""}, ["Chain and Registers hide each step after the selected time, or 1.5 s\n          by default."]]]], ["p", {"id": "intro", "role": "status"}, []], ["button", {"class": "primary", "id": "start"}, ["Start"]], ["details", {"id": "past"}, [["summary", {}, ["History"]], ["div", {"id": "history"}, []]]]]], ["section", {"hidden": "", "id": "play"}, [["header", {}, [["span", {"id": "clock"}, []], ["button", {"id": "finish"}, ["End round"]], ["span", {"id": "score"}, []]]], ["div", {"id": "stage"}, [["small", {"id": "kind"}, []], ["div", {"id": "question"}, []], ["div", {"id": "ask"}, []]]], ["form", {"id": "form"}, [["input", {"id": "answer", "aria-label": "Answer", "autocomplete": "off", "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "go"}, []], ["button", {"id": "submit", "aria-label": "Submit", "class": "primary"}, ["↵"]], ["button", {"type": "button", "id": "skip"}, ["Skip"]]]], ["div", {"id": "keys"}, []], ["p", {"id": "hint", "role": "status"}, []]]], ["section", {"hidden": "", "id": "done"}, [["small", {"id": "label"}, []], ["h1", {"id": "total"}, []], ["p", {"id": "summary"}, []], ["div", {"class": "row"}, [["button", {"class": "primary", "id": "again"}, ["Again"]], ["button", {"id": "back"}, ["Settings"]]]], ["details", {"id": "review"}, [["summary", {}, ["What did you notice?"]], ["textarea", {"id": "note", "placeholder": "What did it feel like? Where, if anywhere, was there friction?"}, []], ["div", {"class": "row"}, [["button", {"id": "copy"}, ["Copy .human"]], ["button", {"id": "save"}, ["Export JSON"]]]], ["small", {"id": "status"}, []], ["details", {"id": "attempts"}, [["summary", {}, ["Show attempts & reference work"]], ["div", {"id": "items"}, []]]]]]]], ["small", {"id": "warning"}, []]]]]);
     const compact = document.createElement("style");
     compact.textContent =
       ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
@@ -238,10 +238,45 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.2.0";
+      version = "0.3.0";
     $("version").textContent =
       "v" + version + "   ·   " + ("installed" || "direct copy");
-    const controls = ["mode", "level", "duration", "flash", "lag"];
+    const choices = [
+      "add",
+      "sub",
+      "mul",
+      "div",
+      "cash",
+      "hexMode",
+      "op",
+      "make",
+      "chain",
+      "register",
+      "rv",
+      "intel",
+      "mos",
+    ];
+    const tuning = {
+      moneySet: ["cash"],
+      hexSet: ["hexMode"],
+      opSet: ["op"],
+      makeSet: ["make"],
+      chainSet: ["chain"],
+      regSet: ["register"],
+      wordSet: ["rv", "intel"],
+      byteSet: ["mos"],
+    };
+    const ranges = ["a0", "a1", "a2", "a3", "m0", "m1", "m2", "m3"];
+    const controls = [
+      "duration",
+      "flash",
+      "lag",
+      ...ranges,
+      ...Object.keys(tuning),
+    ];
+    const checked = () =>
+      choices.filter((id) => $(id).checked).map((id) => $(id).value);
+    let bag = [];
     let historyList = [],
       current,
       q,
@@ -261,41 +296,90 @@
           "Local save unavailable. Export your round before leaving.";
       }
     }
+    function applyConfig(config) {
+      const old = !Array.isArray(config.modes);
+      const legacy = {
+        "All assembly": ["6502", "RISC-V", "x86"],
+        "RISC-V + x86": ["RISC-V", "x86"],
+        "12–20 × 2–12": ["Multiply"],
+        Mixed: [
+          "Add",
+          "Subtract",
+          "Multiply",
+          "Divide",
+          "Money",
+          "Hex",
+          "RISC-V",
+          "x86",
+          "6502",
+          "Missing operator",
+        ],
+        Recall: [],
+      };
+      const modes = old ? legacy[config.mode] || [config.mode] : config.modes;
+      for (const id of choices) $(id).checked = modes.includes($(id).value);
+      for (const id of controls) {
+        const el = $(id);
+        if (ranges.includes(id)) {
+          el.value = config[id] ?? el.defaultValue;
+          continue;
+        }
+        let v = config[id];
+        if (old && id === "lag" && config.mode !== "Recall") v = "0";
+        if (old && id in tuning) v = config.level;
+        if ([...el.options].some((o) => o.value === String(v))) el.value = v;
+      }
+      $("more").open = choices.slice(4).some((id) => $(id).checked);
+      describe();
+    }
+    function describe() {
+      const modes = checked(),
+        extras = choices.slice(4).filter((id) => $(id).checked);
+      $("moreTitle").textContent = extras.length
+        ? "More · " + extras.map((id) => $(id).value).join(", ")
+        : "More · Money, hex, memory, puzzles, assembly";
+      $("aBounds").hidden = !$("add").checked && !$("sub").checked;
+      $("mBounds").hidden = !$("mul").checked && !$("div").checked;
+      $("reverse").hidden = !$("sub").checked && !$("div").checked;
+      for (const [key, ids] of Object.entries(tuning))
+        $(key + "Row").hidden = !ids.some((id) => $(id).checked);
+      $("sequenceHelp").hidden = !$("chain").checked && !$("register").checked;
+      $("recallHelp").hidden = $("lag").value === "0";
+      let problem = "";
+      if (!modes.length && !+$("lag").value)
+        problem = "Select a practice mode or turn on recall.";
+      for (const g of ["a", "m"]) {
+        if ($(g + "Bounds").hidden) continue;
+        for (const i of [0, 2]) {
+          const lo = $(g + i),
+            hi = $(g + (i + 1));
+          if (!lo.validity.valid || !hi.validity.valid)
+            problem =
+              "Use whole numbers up to 99,999. The right factor must be positive.";
+          else if (+lo.value > +hi.value)
+            problem = "Put the smaller number first in each range.";
+        }
+      }
+      $("intro").textContent = problem;
+      return !problem;
+    }
     try {
-      const prefs = JSON.parse(storage.getItem(prefix + "prefs") || "{}");
-      for (const id of controls)
-        if ([...$(id).options].some((o) => o.value === prefs[id]))
-          $(id).value = prefs[id];
+      const prefs = JSON.parse(
+        storage.getItem(prefix + "prefs") || "null",
+      );
+      if (prefs) applyConfig(prefs);
       historyList = JSON.parse(storage.getItem(prefix + "rounds") || "[]");
       if (!Array.isArray(historyList)) historyList = [];
     } catch {
       $("warning").textContent = "History unavailable.";
     }
-    function describe() {
-      $("intro").textContent =
-        {
-          "RISC-V": "RV32I · Decimal immediates. Enter the register in hex.",
-          x86: "32-bit Intel syntax · Decimal immediates. Enter the register in hex.",
-          "RISC-V + x86":
-            "RV32I or x86 Intel, 32-bit. Decimal immediates, hex answers.",
-          "All assembly":
-            "RV32I, x86 Intel or 6502. Hex answers, 0/1 for carry.",
-          6502: "Trace unsigned bytes in binary mode. Answer in hex, or 0/1 for carry.",
-          "Make 24":
-            "Use each number once with + − × ÷ and parentheses. Enter the expression.",
-          Money:
-            "K = thousand, M = million, B = billion. Answer in the requested unit.",
-          Registers:
-            "Remember each register. The question appears after the last update.",
-          Recall:
-            "Keep the last " + $("lag").value + " correct answers in mind.",
-          "12–20 × 2–12":
-            "Fixed ranges from your Zetamac preset. Level has no effect.",
-          Mixed:
-            "Arithmetic, money, hex, operators and assembly. Memory sequences and Make 24 are separate.",
-        }[$("mode").value] || "";
-    }
-    for (const id of controls) $(id).onchange = describe;
+    for (const id of [...choices, ...controls])
+      $(id).oninput = $(id).onchange = describe;
+    $("clear").onclick = () => {
+      for (const id of choices) $(id).checked = false;
+      $("lag").value = "0";
+      describe();
+    };
     describe();
     function item(prompt, answer, cost, work, extra = {}) {
       return {
@@ -786,35 +870,30 @@
       );
     }
 
-    function generate(mode, l, lag) {
-      if (mode === "RISC-V + x86") mode = pick(["RISC-V", "x86"]);
-      if (mode === "All assembly") mode = pick(["RISC-V", "x86", "6502"]);
-      if (mode === "Mixed")
-        mode = pick([
-          "Add",
-          "Subtract",
-          "Multiply",
-          "Divide",
-          "Money",
-          "Money",
-          "Hex",
-          pick(["6502", "RISC-V", "x86"]),
-          "Missing operator",
-        ]);
-      const a = rand(1, 10 ** (l + 1) - 1),
-        b = rand(1, 10 ** (l + 1) - 1);
+    function generate(mode, cfg) {
+      const l =
+        +cfg[
+          Object.keys(tuning).find((key) =>
+            tuning[key].some((id) => $(id).value === mode),
+          )
+        ] || 2;
+      const lag = +cfg.lag;
       let t;
       switch (mode) {
         case "Add":
         case "Subtract": {
           const sub = mode === "Subtract",
-            x = Math.max(a, b),
-            y = Math.min(a, b),
+            a = rand(+cfg.a0, +cfg.a1),
+            b = rand(+cfg.a2, +cfg.a3),
+            x = sub ? a + b : a,
+            y = b,
             c = columns(x, y, sub);
           t = item(
             x + (sub ? " − " : " + ") + y,
             sub ? x - y : x + y,
-            digits(x) + c.count * 0.5 + Math.max(0, c.longest - 1) * 0.5,
+            Math.max(digits(x), digits(y)) +
+              c.count * 0.5 +
+              Math.max(0, c.longest - 1) * 0.5,
             c.trace +
               " units first · " +
               c.count +
@@ -824,14 +903,11 @@
           );
           break;
         }
-        case "12–20 × 2–12":
-          t = product(rand(12, 20), rand(2, 12));
-          break;
         case "Multiply":
         case "Divide":
           t = product(
-            rand(2, 10 ** l - 1),
-            rand(2, l === 1 ? 9 : l === 2 ? 12 : 99),
+            rand(+cfg.m0, +cfg.m1),
+            rand(+cfg.m2, +cfg.m3),
             mode === "Divide",
           );
           break;
@@ -861,17 +937,44 @@
           break;
         case "Recall": {
           const v = rand(2, 9 * l);
-          if (memory.length < lag)
-            t = item(v + " + " + (a % 30), v + (a % 30), 2, "Seed answer");
-          else {
-            const old = memory.at(-lag),
-              minus = old > v && rand(0, 1);
-            t = item(
-              "ANS[−" + lag + "] " + (minus ? "−" : "+") + " " + v,
-              minus ? old - v : old + v,
-              lag + 2,
-              "Recalled " + old,
-            );
+          if (memory.length < lag) {
+            const seed = rand(1, 29);
+            t = item(v + " + " + seed, v + seed, 2, "Seed answer");
+          } else {
+            const previous = memory.at(-lag),
+              label = "ANS[−" + lag + "]";
+            if (previous.type === "op") {
+              t = item(label, previous.answer, lag + 2, "Recall the operator", {
+                type: "op",
+                ask: "Which operator?",
+              });
+            } else if (previous.type === "expr") {
+              t = item(
+                label,
+                previous.response,
+                lag + 2,
+                "Reconstruct a solution with the same four digits",
+                {
+                  type: "expr",
+                  numbers: previous.numbers,
+                  ask: "Make 24 again using the same four digits",
+                },
+              );
+            } else {
+              const base16 = previous.type === "hex",
+                old = base16
+                  ? parseInt(previous.answer, 16)
+                  : Number(previous.answer);
+              const minus = old > v && rand(0, 1),
+                answer = Number((minus ? old - v : old + v).toFixed(6));
+              t = item(
+                label + (minus ? " − " : " + ") + (base16 ? "0x" + hex(v) : v),
+                base16 ? hex(answer) : answer,
+                lag + 2,
+                "Recalled " + previous.answer,
+                base16 ? { type: "hex", ask: "Hex? 0x" } : {},
+              );
+            }
           }
           break;
         }
@@ -922,8 +1025,14 @@
     }
     const input = $("answer");
     function next() {
-      const { mode, level, lag, flash } = current.config;
-      q = generate(mode, +level, +lag);
+      const { modes, lag, flash } = current.config;
+      let mode;
+      if (!modes.length || (+lag && memory.length >= +lag)) mode = "Recall";
+      else {
+        if (!bag.length) bag = [...modes];
+        mode = bag.splice(rand(0, bag.length - 1), 1)[0];
+      }
+      q = generate(mode, current.config);
       ready = false;
       started = performance.now();
       $("kind").textContent = q.mode + " · +" + q.points;
@@ -996,9 +1105,19 @@
       $("clock").textContent = Math.ceil(left / 1000) + "s";
     }
     function start() {
+      if (!describe()) {
+        screen("setup");
+        return;
+      }
       const config = Object.fromEntries(
         controls.map((id) => [id, $(id).value]),
       );
+      config.modes = checked();
+      config.mode = [
+        ...config.modes,
+        ...(+config.lag ? ["Recall −" + config.lag] : []),
+      ].join(" · ");
+      bag = [];
       persist("prefs", config);
       current = {
         version,
@@ -1034,8 +1153,10 @@
       });
       if (ok) {
         current.points += q.points;
-        memory.push(Number(q.answer));
-        memory = memory.slice(-2);
+        if (!+current.config.lag) memory = [];
+        else if (q.mode === "Recall" && current.config.modes.length)
+          memory = [];
+        else memory = [...memory, current.rows.at(-1)].slice(-2);
       } else memory = [];
       $("score").textContent = current.points + " pts";
       $("hint").textContent = ok ? "✓ +" + q.points : skip ? "Skipped" : "Miss";
@@ -1050,9 +1171,7 @@
         " correct · " +
         r.elapsed +
         "s · " +
-        r.config.mode +
-        " · L" +
-        r.config.level
+        r.config.mode
       );
     }
     function renderHistory() {
@@ -1068,8 +1187,7 @@
         b.style.cssText = "display:block;margin:6px 0;width:100%";
         b.onclick = () => {
           current = historyList[i];
-          for (const id of controls) $(id).value = current.config[id];
-          describe();
+          applyConfig(current.config);
           result();
         };
         $("history").append(b);
@@ -1253,7 +1371,7 @@
         }
       }
       $("back").click();
-      $("mode").focus();
+      $("add").focus();
     };
     return () => {
       dialog.showModal();

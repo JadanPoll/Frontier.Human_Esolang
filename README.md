@@ -6,7 +6,7 @@ How do I actually compute something in my head? Each `.human` file holds a long-
 
 ## Quick practice while reading
 
-Tap the translucent **∑** to start a 30-second round over the page. Drag the button out of the way. **Settings → Practice → Assembly** offers RISC-V (RV32I), x86 (32-bit Intel), both mixed, 6502 or all three. Choose a mode and press Start to remember it. Use **×** or Escape to return to reading.
+Tap the translucent **∑** to start a 30-second round over the page. Drag the button out of the way. **Settings** lets you check any combination. Open **More** for money, puzzles, memory, hex and assembly (RV32I, x86 Intel, 6502). Press Start to remember the mix. Each checked mode appears once per shuffled cycle. Use **×** or Escape to return to reading.
 
 The userscript runs on ordinary HTTP and HTTPS pages where the manager grants access. The button and drill each have a local frame to isolate taps, typing and keyboard shortcuts from page listeners. Sites that dismiss their UI on focus loss can still do so. Practice requires no remote page load. Settings and the last 20 rounds use manager storage when available. The standalone page has its own history.
 
@@ -26,7 +26,9 @@ After the round, open **What did you notice?** Write freely before revealing the
 
 <details><summary>Practice controls</summary>
 
-Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. **Exposure & recall** controls flash time and lag. Recall resets on a miss. Registers and Chain present one step at a time. The fixed multiplication preset uses 12–20 × 2–12.
+Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. Individual menus under **More** show the task, range or number of updates.
+
+**Recall lag** defaults to **None**. Choose one or two to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
 
 The assembly modes interpret short generated snippets. Immediates are decimal on RV32I and x86, hexadecimal on 6502. Register answers use hexadecimal. Carry takes 0 or 1. These are bounded instruction subsets. Only the 6502 has a companion hardware model so far.
 
