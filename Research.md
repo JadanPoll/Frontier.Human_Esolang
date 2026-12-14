@@ -45,6 +45,17 @@ The mask determines which **heuristic cues** survive. Moving a blank from the pr
 
 **Generation rule.** Check all fillings against the entire visible equation, including place value and leading-digit restrictions. Hiding digits in a true equation guarantees at least one solution. It can leave several. For a card scored against one answer, keep only masks with a unique completion.
 
+### What has been assessed?
+
+| Precedent | What the task supports |
+|---|---|
+| [Balanced Assessment Program, *Fractured Multiplication* (2000)](https://hgse.balancedassessment.org/docs/m010tr.pdf) | A partially erased multiplication with blanks in both factors and the product. Students find one completion, enumerate all completions, and justify completeness. These are three distinct scoring goals. |
+| [Herbert, Comprehensive School Mathematics Program evaluation (1975), Test Ib](https://files.eric.ed.gov/fulltext/ED142440.pdf#page=24) | Second graders recovered one or two erased digits in completed addition or subtraction problems as part of a curriculum evaluation. |
+| [NLSMA, *Letter Puzzles I*, scale X601](https://web.stanford.edu/group/csli-suppes/techreports/IMSSS_180.pdf#page=63) | A related eight-minute scale used repeated letter substitutions in addition and subtraction. Its intended construct was solving unfamiliar mathematical situations. The report flags dependence between answers within a puzzle and possible effects of speed. |
+| [Siegler & Lemaire (1997)](https://pubmed.ncbi.nlm.nih.gov/9090145/) | A method for studying strategy choice separately from skill at executing an assigned strategy. Their multiplication experiments compared mental arithmetic, paper, and calculator use. Applying that distinction to missing-digit heuristics is a proposed extension. |
+
+For Mental Bench, the observable result is whether a player reconstructs the erased digits accurately under the stated conditions. The mask determines which evidence is informative. On `4,9□8 × 2,003 = 9,970,□34`, column reasoning gives both digits, but estimating the factor from `9,970,000 ÷ 2,000` can also prune candidates. One correct response cannot distinguish the routes. To probe spontaneous cue selection, compare fresh cards before and after a targeted hint, then vary the cue on another card. Treat any inference about the player's strategy as tentative. The sources above give educational precedents and methods; an adult norm or validity estimate for the proposed Mental Bench score would require separate evidence.
+
 ## Money and scale
 
 | Family | First prompt | Variation | Availability |
