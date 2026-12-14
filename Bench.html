@@ -1302,7 +1302,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.8.1";
+      version = "0.9.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -1409,6 +1409,7 @@
       reveal,
       started,
       deadline,
+      roundStarted,
       ready,
       answerOpened;
     const prefix = "JadanPoll.HumanBench.v1.";
@@ -2764,6 +2765,10 @@
       }
     }
     function tick() {
+      if (!Number.isFinite(deadline)) {
+        $("clock").textContent = Math.floor((performance.now() - roundStarted) / 1000) + "s";
+        return;
+      }
       const left = deadline - performance.now();
       if (left <= 0) return finish();
       $("clock").textContent = Math.ceil(left / 1000) + "s";
@@ -2809,7 +2814,8 @@
       };
       memory = [];
       running = true;
-      deadline = performance.now() + 1000 * config.duration;
+      roundStarted = performance.now();
+      deadline = +config.duration ? roundStarted + 1000 * config.duration : Infinity;
       screen("play");
       browsing = false;
       $("hint").textContent = "";
@@ -2897,13 +2903,13 @@
       clearTimeout(reveal);
       input.blur();
       current.elapsed = Math.min(
-        +current.config.duration,
-        Math.round(
-          +current.config.duration - (deadline - performance.now()) / 1000,
-        ),
+        +current.config.duration || Infinity,
+        Math.round((performance.now() - roundStarted) / 1000),
       );
-      historyList = [current, ...historyList].slice(0, 20);
-      persist("rounds", historyList);
+      if (current.rows.length || +current.config.duration) {
+        historyList = [current, ...historyList].slice(0, 20);
+        persist("rounds", historyList);
+      }
       result();
     }
     let browsing = false;

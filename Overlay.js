@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.8.1
+// @version      0.9.0
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -139,15 +139,19 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.8.1";
+    const settings = doc.createElement("button");
+    settings.textContent = "⚙";
+    settings.title = "Practice settings";
+    settings.setAttribute("aria-label", "Practice settings");
+    title.textContent = "Mental Bench · 0.9.0";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
-    nav.append(title, close);
+    nav.append(title, settings, close);
     app.append(nav);
     // STATIC_LAYOUT
     const compact = document.createElement("style");
     compact.textContent =
-      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}main:has(#setup:not([hidden])){padding:0;margin:0}#setup{height:var(--available,430px);background:transparent}#setup aside{background:#edf4f1ab}#setup .brand{display:none}#bar{background:#ffffff91}#setup #familyTitle{font-size:19px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}#pad button{height:48px}select{width:60%}";
+      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}main:has(#setup:not([hidden])){padding:0;margin:0}#setup{height:var(--available,430px);background:transparent}#setup aside{background:#edf4f1ab}#setup .brand{display:none}#bar{background:#ffffff91}#setup #familyTitle{font-size:19px}#stage{margin:8px 0}#play header{gap:8px}#play.touch #stage{margin:8px 0}#play #hint{min-height:1.2em}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}#pad button{height:48px}select{width:60%}";
     app.append(compact);
     const size = () => {
       if (!dialog.open) return;
@@ -235,6 +239,7 @@
     ])
       dialog.addEventListener(type, (e) => e.stopPropagation());
     const cache = new Map();
+    let restorePending = false;
     if (initialPrefs) cache.set("JadanPoll.HumanBench.v1.prefs", initialPrefs);
     const storage = {
       getItem: (key) => cache.get(key),
@@ -244,6 +249,8 @@
           prefsRevision++;
           initialPrefs = value;
         }
+        // Do not overwrite shared history before an asynchronous manager read.
+        if (key === prefix + "rounds" && restorePending) return;
         if (typeof GM_setValue === "function") GM_setValue(key, value);
         else if (typeof GM !== "undefined" && GM.setValue)
           Promise.resolve(GM.setValue(key, value)).catch(() => {
@@ -254,7 +261,17 @@
       },
     };
     // BENCH_ENGINE
-    if (!initialPrefs) $("duration").value = "30";
+    const untimed = doc.createElement("option");
+    untimed.value = "0";
+    untimed.textContent = "Until dismissed";
+    $("duration").prepend(untimed);
+    $("duration").value = "0";
+    if (initialPrefs) {
+      try { applyConfig(JSON.parse(initialPrefs)); }
+      catch { $("warning").textContent = "Could not restore previous settings."; }
+    }
+    $("durationRow").firstChild.textContent = "Practice ";
+    describe();
     const latest = document.createElement("a");
     latest.href =
       "https://raw.githack.com/JadanPoll/Frontier.Human_Esolang/main/Bench.html";
@@ -264,40 +281,52 @@
     $("version").replaceChildren(latest);
     let restoreRevision = 0;
     const restore = async () => {
+      if (!read || restorePending) return;
       const revision = ++restoreRevision,
         before = historyList;
-      if (!read) return;
+      restorePending = true;
       try {
         const rounds = await read(prefix + "rounds");
-
-        if (rounds && revision === restoreRevision) {
-          const saved = JSON.parse(rounds);
-          if (Array.isArray(saved)) {
-            if (before === historyList) historyList = saved;
-            else {
-              // A quick finish may beat an asynchronous manager read.
-              const recent = historyList.filter((r) => !before.includes(r));
-              historyList = [
-                ...recent,
-                ...saved.filter((r) => !recent.some((x) => x.date === r.date)),
-              ].slice(0, 20);
-              persist("rounds", historyList);
-            }
-            renderHistory();
-          }
-        }
+        if (revision !== restoreRevision) return;
+        const saved = rounds ? JSON.parse(rounds) : [];
+        if (!Array.isArray(saved)) throw new Error("Invalid history");
+        const changed = before !== historyList;
+        const recent = changed ? historyList.filter((r) => !before.includes(r)) : [];
+        historyList = [
+          ...recent,
+          ...saved.filter((r) => !recent.some((x) => x.date === r.date)),
+        ].slice(0, 20);
+        restorePending = false;
+        if (changed) persist("rounds", historyList);
+        renderHistory();
       } catch {
         $("warning").textContent = "Could not restore round history.";
+      } finally {
+        restorePending = false;
       }
     };
-    const exit = () => {
+    const stopPractice = () => {
       if (running && (current.rows.length || pendingQuestion === q)) finish();
-      else {
+      else if (running) {
         running = false;
         clearTimeout(pendingUnit);
+        pendingQuestion = null;
         clearInterval(timer);
         clearTimeout(reveal);
+        input.blur();
       }
+    };
+    settings.onclick = () => {
+      if (!$("setup").hidden) return;
+      stopPractice();
+      browsing = false;
+      screen("setup");
+      renderHistory();
+      describe();
+      size();
+    };
+    const exit = () => {
+      stopPractice();
       dialog.close();
       if (
         previous?.isConnected &&
@@ -332,9 +361,9 @@
       }
       dialog.showModal();
       frame.contentWindow.focus();
+      restore();
       start();
       size();
-      restore();
     };
   }
 })();
