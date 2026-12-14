@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.3.0
+// @version      0.3.1
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -127,13 +127,11 @@
     const app = doc.body.attachShadow({ mode: "closed" });
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
-    const settings = document.createElement("button"),
-      close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.3.0";
-    settings.textContent = "Settings";
+    const close = document.createElement("button");
+    title.textContent = "Mental Bench · 0.3.1";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
-    nav.append(title, settings, close);
+    nav.append(title, close);
     app.append(nav);
     
     function appendLayout(parent,children){
@@ -144,10 +142,10 @@
         appendLayout(el,nested);parent.append(el);
       }
     }
-    appendLayout(app, [["style", {}, ["\n    * {\n      box-sizing: border-box;\n    }\n    :host {\n      margin: 0;\n      background: #f8faf8;\n      color: #182f30;\n      font: 17px system-ui;\n      font-variant-numeric: tabular-nums;\n    }\n    main {\n      width: min(92%, 510px);\n      margin: clamp(22px, 12vh, 120px) auto 32px;\n    }\n    h1 {\n      font-size: 38px;\n      letter-spacing: -1.7px;\n      margin: 12px 0 28px;\n    }\n    small,\n    summary,\n    #hint,\n    footer {\n      font-size: 14px;\n      color: #536969;\n    }\n    small {\n      display: block;\n    }\n    button,\n    select,\n    input,\n    textarea {\n      border: 1px solid #cddbd7;\n      border-radius: 12px;\n      padding: 12px;\n      font: inherit;\n      background: white;\n      color: inherit;\n      min-width: 0;\n    }\n    button,\n    summary,\n    select {\n      cursor: pointer;\n      touch-action: manipulation;\n    }\n    button:active {\n      transform: translateY(1px);\n    }\n    button.primary {\n      background: #006651;\n      color: white;\n      border-color: #006651;\n      font-weight: 600;\n      flex: 1;\n    }\n    label,\n    header,\n    form,\n    .row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 9px;\n      margin: 12px 0;\n    }\n    select {\n      width: 62%;\n    }\n    summary {\n      padding: 10px 0;\n    }\n    details {\n      margin: 14px 0;\n    }\n    #start {\n      width: 100%;\n    }\n    footer {\n      text-align: center;\n      margin-top: 18px;\n    }\n    header {\n      font-weight: 600;\n    }\n    #clock {\n      color: #006651;\n    }\n    #question {\n      font: 600 clamp(24px, 6vw, 36px) / 1.32 system-ui;\n      white-space: pre-wrap;\n      margin: 12px 0;\n      overflow-wrap: anywhere;\n    }\n    #question.code {\n      font: 600 19px/1.28 monospace;\n      text-align: left;\n      display: inline-block;\n    }\n    #stage {\n      text-align: center;\n      margin: 6vh 0 20px;\n    }\n    #ask {\n      font-weight: 600;\n    }\n    #answer {\n      width: 100%;\n      font-size: 24px;\n      text-align: center;\n    }\n    #submit {\n      font-size: 22px;\n    }\n    #keys {\n      display: flex;\n      gap: 5px;\n      justify-content: center;\n    }\n    #keys button {\n      flex: 1;\n    }\n    #keys:empty {\n      display: none;\n    }\n    #hint {\n      text-align: center;\n      min-height: 1.5em;\n    }\n    #finish {\n      border: 0;\n      background: none;\n      color: #536969;\n      font-size: 14px;\n    }\n    article {\n      border-top: 1px solid #dbe4df;\n      padding: 12px 0;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    textarea {\n      width: 100%;\n      min-height: 85px;\n      margin: 10px 0;\n    }\n    a {\n      color: #006651;\n    }\n    @media (max-height: 650px) {\n      main {\n        margin-top: 10px;\n      }\n      #stage {\n        margin: 8px 0;\n      }\n      #question.code {\n        font-size: 16px;\n      }\n    }\n    #setup h1 {\n      font-size: 28px;\n      margin: 4px 0 12px;\n      letter-spacing: -1px;\n    }\n    #setup {\n      font-size: 16px;\n    }\n    #setup select {\n      padding: 5px 7px;\n      min-height: 34px;\n      width: auto;\n      max-width: 66%;\n      font-size: 16px;\n      border-radius: 7px;\n    }\n    #setup label {\n      margin: 4px 0;\n      min-height: 34px;\n    }\n    #setup .choices {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 0 18px;\n      align-items: center;\n    }\n    #setup .choices label {\n      justify-content: flex-start;\n      gap: 6px;\n      margin: 0;\n      cursor: pointer;\n    }\n    #setup input[type=\"checkbox\"] {\n      width: 18px;\n      height: 18px;\n      margin: 0;\n      padding: 0;\n      accent-color: #006651;\n    }\n    #setup .bounds {\n      display: grid;\n      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;\n      gap: 5px;\n      align-items: center;\n      max-width: 375px;\n      margin: 2px 0 8px;\n    }\n    #setup .bounds input {\n      padding: 5px 1px;\n      font-size: 16px;\n      text-align: center;\n      width: 100%;\n      border-radius: 6px;\n      font-variant-numeric: tabular-nums;\n      appearance: textfield;\n    }\n    #setup .bounds input::-webkit-inner-spin-button {\n      appearance: none;\n    }\n    #setup [hidden] {\n      display: none !important;\n    }\n    #setup details {\n      margin: 6px 0;\n    }\n    #setup summary {\n      font-size: 15px;\n      padding: 8px 0;\n    }\n    #setup .group {\n      border-top: 1px solid #dce5e0;\n      padding-top: 5px;\n      margin-top: 5px;\n    }\n    #setup .quiet {\n      margin-left: auto;\n      background: none;\n      border: 0;\n      color: #006651;\n      font-size: 14px;\n      padding: 6px;\n    }\n    #setup #intro {\n      font-size: 14px;\n      color: #933900;\n      margin: 6px 0;\n    }\n    #setup #intro:empty {\n      display: none;\n    }\n    #setup #start {\n      margin-top: 10px;\n    }\n    #setup input:invalid {\n      border-color: #ad4820;\n    }\n    main:has(#setup:not([hidden])) {\n      margin-top: clamp(12px, 4vh, 42px);\n    }\n  "]], ["main", {}, [["section", {"id": "setup"}, [["small", {"id": "version"}, []], ["h1", {}, ["Mental Bench"]], ["div", {"class": "choices"}, [["small", {}, ["Practice"]], ["button", {"type": "button", "class": "quiet", "id": "clear"}, ["Clear"]]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "add", "value": "Add", "checked": ""}, []], "Add"]], ["label", {}, [["input", {"type": "checkbox", "id": "sub", "value": "Subtract", "checked": ""}, []], "Subtract"]]]], ["div", {"class": "bounds", "id": "aBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a0", "aria-label": "+ left minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a1", "aria-label": "+ left maximum", "value": "100"}, []], ["b", {}, ["+"]], ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a2", "aria-label": "+ right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a3", "aria-label": "+ right maximum", "value": "100"}, []]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "mul", "value": "Multiply", "checked": ""}, []], "Multiply"]], ["label", {}, [["input", {"type": "checkbox", "id": "div", "value": "Divide", "checked": ""}, []], "Divide"]]]], ["div", {"class": "bounds", "id": "mBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m0", "aria-label": "× left minimum", "value": "12"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m1", "aria-label": "× left maximum", "value": "20"}, []], ["b", {}, ["×"]], ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m2", "aria-label": "× right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m3", "aria-label": "× right maximum", "value": "12"}, []]]], ["small", {"id": "reverse"}, ["Subtraction reverses sums. Division reverses products."]], ["details", {"class": "group", "id": "more"}, [["summary", {"id": "moreTitle"}, ["More practice"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "cash", "value": "Money"}, []], "Money"]], ["label", {}, [["input", {"type": "checkbox", "id": "hexMode", "value": "Hex"}, []], "Hex"]], ["label", {}, [["input", {"type": "checkbox", "id": "op", "value": "Missing operator"}, []], "Missing\n            operator"]], ["label", {}, [["input", {"type": "checkbox", "id": "make", "value": "Make 24"}, []], "Make 24"]], ["label", {}, [["input", {"type": "checkbox", "id": "chain", "value": "Chain"}, []], "Chain"]], ["label", {}, [["input", {"type": "checkbox", "id": "register", "value": "Registers"}, []], "Registers"]]]], ["label", {"id": "moneySetRow"}, ["Money", ["select", {"id": "moneySet"}, [["option", {"value": "1"}, ["K/M/B & %"]], ["option", {"value": "2", "selected": ""}, ["Ratios, % & per person"]], ["option", {"value": "3"}, ["Growth, ratios & scale"]]]]]], ["label", {"id": "hexSetRow"}, ["Hex", ["select", {"id": "hexSet"}, [["option", {"value": "1"}, ["1–15"]], ["option", {"value": "2", "selected": ""}, ["1–255"]], ["option", {"value": "3"}, ["1–4095"]]]]]], ["label", {"id": "opSetRow"}, ["Missing operator", ["select", {"id": "opSet"}, [["option", {"value": "1"}, ["3–10 with 2–9"]], ["option", {"value": "2", "selected": ""}, ["3–100 with 2–9"]], ["option", {"value": "3"}, ["3–1000 with 2–9"]]]]]], ["label", {"id": "makeSetRow"}, ["Make 24", ["select", {"id": "makeSet"}, [["option", {"value": "1"}, ["Sums & products"]], ["option", {"value": "2", "selected": ""}, ["Grouping & subtraction"]], ["option", {"value": "3"}, ["Fractional steps"]]]]]], ["label", {"id": "chainSetRow"}, ["Chain", ["select", {"id": "chainSet"}, [["option", {"value": "1"}, ["2 updates"]], ["option", {"value": "2", "selected": ""}, ["3 updates"]], ["option", {"value": "3"}, ["4 updates"]]]]]], ["label", {"id": "regSetRow"}, ["Registers", ["select", {"id": "regSet"}, [["option", {"value": "1"}, ["2 values · 2 updates"]], ["option", {"value": "2", "selected": ""}, ["2 values · 3 updates"]], ["option", {"value": "3"}, ["3 values · 4 updates"]]]]]], ["small", {"class": "group"}, ["Assembly · hexadecimal answers"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "rv", "value": "RISC-V"}, []], "RISC-V"]], ["label", {}, [["input", {"type": "checkbox", "id": "intel", "value": "x86"}, []], "x86"]], ["label", {}, [["input", {"type": "checkbox", "id": "mos", "value": "6502"}, []], "6502"]]]], ["label", {"id": "wordSetRow"}, ["RV32I / x86", ["select", {"id": "wordSet"}, [["option", {"value": "1"}, ["Two registers"]], ["option", {"value": "2", "selected": ""}, ["Shifts & XOR"]], ["option", {"value": "3"}, ["Loops · 2–5 passes"]]]]]], ["label", {"id": "byteSetRow"}, ["6502", ["select", {"id": "byteSet"}, [["option", {"value": "1"}, ["A & X"]], ["option", {"value": "2", "selected": ""}, ["XOR & carry"]], ["option", {"value": "3"}, ["Loops · 2–6 passes"]]]]]]]], ["div", {"class": "group"}, [["label", {}, ["Round", ["select", {"id": "duration"}, [["option", {"value": "30"}, ["30 s"]], ["option", {"value": "60"}, ["60 s"]], ["option", {"selected": "", "value": "120"}, ["120 s"]], ["option", {"value": "300"}, ["300 s"]]]]]], ["label", {}, ["Show prompt", ["select", {"id": "flash"}, [["option", {"value": "0"}, ["Until answered"]], ["option", {"value": "3000"}, ["3 s"]], ["option", {"value": "1500"}, ["1.5 s"]], ["option", {"value": "750"}, ["750 ms"]], ["option", {"value": "400"}, ["400 ms"]]]]]], ["label", {}, ["Recall lag", ["select", {"id": "lag"}, [["option", {"value": "0", "selected": ""}, ["None"]], ["option", {"value": "1"}, ["1 answer back"]], ["option", {"value": "2"}, ["2 answers back"]]]]]], ["small", {"id": "recallHelp", "hidden": ""}, ["Use the answer one or two turns back. Misses and skips reset recall.\n          Clear all modes for recall alone."]], ["small", {"id": "sequenceHelp", "hidden": ""}, ["Chain and Registers hide each step after the selected time, or 1.5 s\n          by default."]]]], ["p", {"id": "intro", "role": "status"}, []], ["button", {"class": "primary", "id": "start"}, ["Start"]], ["details", {"id": "past"}, [["summary", {}, ["History"]], ["div", {"id": "history"}, []]]]]], ["section", {"hidden": "", "id": "play"}, [["header", {}, [["span", {"id": "clock"}, []], ["button", {"id": "finish"}, ["End round"]], ["span", {"id": "score"}, []]]], ["div", {"id": "stage"}, [["small", {"id": "kind"}, []], ["div", {"id": "question"}, []], ["div", {"id": "ask"}, []]]], ["form", {"id": "form"}, [["input", {"id": "answer", "aria-label": "Answer", "autocomplete": "off", "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "go"}, []], ["button", {"id": "submit", "aria-label": "Submit", "class": "primary"}, ["↵"]], ["button", {"type": "button", "id": "skip"}, ["Skip"]]]], ["div", {"id": "keys"}, []], ["p", {"id": "hint", "role": "status"}, []]]], ["section", {"hidden": "", "id": "done"}, [["small", {"id": "label"}, []], ["h1", {"id": "total"}, []], ["p", {"id": "summary"}, []], ["div", {"class": "row"}, [["button", {"class": "primary", "id": "again"}, ["Again"]], ["button", {"id": "back"}, ["Settings"]]]], ["details", {"id": "review"}, [["summary", {}, ["What did you notice?"]], ["textarea", {"id": "note", "placeholder": "What did it feel like? Where, if anywhere, was there friction?"}, []], ["div", {"class": "row"}, [["button", {"id": "copy"}, ["Copy .human"]], ["button", {"id": "save"}, ["Export JSON"]]]], ["small", {"id": "status"}, []], ["details", {"id": "attempts"}, [["summary", {}, ["Show attempts & reference work"]], ["div", {"id": "items"}, []]]]]]]], ["small", {"id": "warning"}, []]]]]);
+    appendLayout(app, [["style", {}, ["\n    * {\n      box-sizing: border-box;\n    }\n    :host {\n      margin: 0;\n      background: #f8faf8;\n      color: #182f30;\n      font: 17px system-ui;\n      font-variant-numeric: tabular-nums;\n    }\n    main {\n      width: min(92%, 510px);\n      margin: clamp(22px, 12vh, 120px) auto 32px;\n    }\n    h1 {\n      font-size: 38px;\n      letter-spacing: -1.7px;\n      margin: 12px 0 28px;\n    }\n    small,\n    summary,\n    #hint,\n    footer {\n      font-size: 14px;\n      color: #536969;\n    }\n    small {\n      display: block;\n    }\n    button,\n    select,\n    input,\n    textarea {\n      border: 1px solid #cddbd7;\n      border-radius: 12px;\n      padding: 12px;\n      font: inherit;\n      background: white;\n      color: inherit;\n      min-width: 0;\n    }\n    button,\n    summary,\n    select {\n      cursor: pointer;\n      touch-action: manipulation;\n    }\n    button:active {\n      transform: translateY(1px);\n    }\n    button.primary {\n      background: #006651;\n      color: white;\n      border-color: #006651;\n      font-weight: 600;\n      flex: 1;\n    }\n    label,\n    header,\n    form,\n    .row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 9px;\n      margin: 12px 0;\n    }\n    select {\n      width: 62%;\n    }\n    summary {\n      padding: 10px 0;\n    }\n    details {\n      margin: 14px 0;\n    }\n    #start {\n      width: 100%;\n    }\n    footer {\n      text-align: center;\n      margin-top: 18px;\n    }\n    header {\n      font-weight: 600;\n    }\n    #clock {\n      color: #006651;\n    }\n    #question {\n      font: 600 clamp(24px, 6vw, 36px) / 1.32 system-ui;\n      white-space: pre-wrap;\n      margin: 12px 0;\n      overflow-wrap: anywhere;\n    }\n    #question.code {\n      font: 600 19px/1.28 monospace;\n      text-align: left;\n      display: inline-block;\n    }\n    #stage {\n      text-align: center;\n      margin: 6vh 0 20px;\n    }\n    #ask {\n      font-weight: 600;\n    }\n    #answer {\n      width: 100%;\n      font-size: 24px;\n      text-align: center;\n    }\n    #submit {\n      font-size: 22px;\n    }\n    #keys {\n      display: flex;\n      gap: 5px;\n      justify-content: center;\n    }\n    #keys button {\n      flex: 1;\n    }\n    #keys:empty {\n      display: none;\n    }\n    #hint {\n      text-align: center;\n      min-height: 1.5em;\n    }\n    #finish {\n      border: 0;\n      background: none;\n      color: #536969;\n      font-size: 14px;\n    }\n    article {\n      border-top: 1px solid #dbe4df;\n      padding: 12px 0;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    textarea {\n      width: 100%;\n      min-height: 85px;\n      margin: 10px 0;\n    }\n    a {\n      color: #006651;\n    }\n    @media (max-height: 650px) {\n      main {\n        margin-top: 10px;\n      }\n      #stage {\n        margin: 8px 0;\n      }\n      #question.code {\n        font-size: 16px;\n      }\n    }\n    #setup h1 {\n      font-size: 28px;\n      margin: 4px 0 12px;\n      letter-spacing: -1px;\n    }\n    #setup {\n      font-size: 16px;\n    }\n    #setup select {\n      padding: 5px 7px;\n      min-height: 34px;\n      width: auto;\n      max-width: 66%;\n      font-size: 16px;\n      border-radius: 7px;\n    }\n    #setup label {\n      margin: 4px 0;\n      min-height: 34px;\n    }\n    #setup .choices {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 0 18px;\n      align-items: center;\n    }\n    #setup .choices label {\n      justify-content: flex-start;\n      gap: 6px;\n      margin: 0;\n      cursor: pointer;\n    }\n    #setup input[type=\"checkbox\"] {\n      width: 18px;\n      height: 18px;\n      margin: 0;\n      padding: 0;\n      accent-color: #006651;\n    }\n    #setup .bounds {\n      display: grid;\n      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;\n      gap: 5px;\n      align-items: center;\n      max-width: 375px;\n      margin: 2px 0 8px;\n    }\n    #setup .bounds input {\n      padding: 5px 1px;\n      font-size: 16px;\n      text-align: center;\n      width: 100%;\n      border-radius: 6px;\n      font-variant-numeric: tabular-nums;\n      appearance: textfield;\n    }\n    #setup .bounds input::-webkit-inner-spin-button {\n      appearance: none;\n    }\n    #setup [hidden] {\n      display: none !important;\n    }\n    #setup details {\n      margin: 6px 0;\n    }\n    #setup summary {\n      font-size: 15px;\n      padding: 8px 0;\n    }\n    #setup .group {\n      border-top: 1px solid #dce5e0;\n      padding-top: 5px;\n      margin-top: 5px;\n    }\n    #setup .quiet {\n      margin-left: auto;\n      background: none;\n      border: 0;\n      color: #006651;\n      font-size: 14px;\n      padding: 6px;\n    }\n    #setup #intro {\n      font-size: 14px;\n      color: #933900;\n      margin: 6px 0;\n    }\n    #setup #intro:empty {\n      display: none;\n    }\n    #setup #start {\n      margin-top: 10px;\n    }\n    #setup input:invalid {\n      border-color: #ad4820;\n    }\n    main:has(#setup:not([hidden])) {\n      margin-top: clamp(12px, 4vh, 42px);\n    }\n    [hidden] {\n      display: none !important;\n    }\n    :focus-visible {\n      outline: 2px solid #00826d;\n      outline-offset: 3px;\n    }\n    #version {\n      font-size: 12px;\n      margin-top: 16px;\n      text-align: center;\n    }\n    #setup .choices {\n      gap: 6px 8px;\n    }\n    #setup .choices label {\n      border: 1px solid #d3dfda;\n      background: white;\n      border-radius: 9px;\n      padding: 6px 10px;\n      min-height: 38px;\n      font-size: 15px;\n      touch-action: manipulation;\n    }\n    #setup .choices label:has(:checked) {\n      color: #005641;\n      background: #e2f3eb;\n      border-color: #96cbbb;\n    }\n    #setup .choices label:has(:focus-visible) {\n      outline: 2px solid #00826d;\n    }\n    #setup .bounds {\n      margin: 6px 0 12px;\n    }\n    #setup .bounds input {\n      min-height: 36px;\n    }\n    #setup summary {\n      min-height: 38px;\n      line-height: 1.4;\n    }\n    #setup summary.active {\n      color: #006651;\n      font-weight: 600;\n    }\n    #setup #clear {\n      min-height: 36px;\n    }\n    #setup #start:disabled {\n      opacity: 0.53;\n      cursor: default;\n    }\n    #reverse {\n      font-variant-numeric: tabular-nums;\n      margin-bottom: 10px;\n    }\n    #hint {\n      min-height: 1.4em;\n    }\n    #hint.good {\n      color: #006651;\n    }\n    #hint.miss,\n    .incorrect {\n      color: #9a4419;\n    }\n    #play #keys button {\n      min-height: 44px;\n    }\n    #play.operators #answer,\n    #play.operators #submit {\n      position: absolute;\n      opacity: 0;\n      width: 1px;\n      height: 1px;\n      padding: 0;\n      border: none;\n      pointer-events: none;\n    }\n    #play.operators #form {\n      margin: 0;\n      justify-content: center;\n      order: 2;\n    }\n    #play.operators #skip {\n      background: transparent;\n      border: none;\n      color: #536969;\n    }\n    #play.operators #keys {\n      font-size: 24px;\n    }\n    #play.operators {\n      display: flex;\n      flex-direction: column;\n    }\n    #play.operators #hint {\n      order: 3;\n    }\n    #done h1 {\n      margin: 8px 0;\n    }\n    #done details {\n      border-top: 1px solid #dce5e0;\n      margin: 4px 0;\n    }\n    #done summary {\n      color: #23443c;\n      font-size: 16px;\n      padding: 13px 0;\n    }\n    #done #review .row button {\n      font-size: 14px;\n      padding: 9px;\n    }\n    #items small {\n      margin-top: 4px;\n    }\n    #history button {\n      text-align: left;\n      margin: 4px 0;\n      width: 100%;\n      font-size: 15px;\n    }\n    #history small {\n      margin-top: 4px;\n    }\n    @media (max-width: 390px) {\n      #setup .choices label {\n        font-size: 14px;\n        padding: 5px 7px;\n      }\n      #setup .bounds {\n        gap: 3px;\n      }\n    }\n  "]], ["main", {}, [["section", {"id": "setup"}, [["h1", {}, ["Mental Bench"]], ["div", {"class": "choices"}, [["small", {}, ["Choose one or more"]], ["button", {"type": "button", "class": "quiet", "id": "clear"}, ["Clear selection"]]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "add", "value": "Add", "checked": ""}, []], "Add"]], ["label", {}, [["input", {"type": "checkbox", "id": "sub", "value": "Subtract", "checked": ""}, []], "Subtract"]]]], ["div", {"class": "bounds", "id": "aBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a0", "aria-label": "+ left minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a1", "aria-label": "+ left maximum", "value": "100"}, []], ["b", {}, ["+"]], ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a2", "aria-label": "+ right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "a3", "aria-label": "+ right maximum", "value": "100"}, []]]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "mul", "value": "Multiply", "checked": ""}, []], "Multiply"]], ["label", {}, [["input", {"type": "checkbox", "id": "div", "value": "Divide", "checked": ""}, []], "Divide"]]]], ["div", {"class": "bounds", "id": "mBounds"}, [["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m0", "aria-label": "× left minimum", "value": "12"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "0", "max": "99999", "step": "1", "required": "", "id": "m1", "aria-label": "× left maximum", "value": "20"}, []], ["b", {}, ["×"]], ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m2", "aria-label": "× right minimum", "value": "2"}, []], "–", ["input", {"type": "number", "inputmode": "numeric", "min": "1", "max": "99999", "step": "1", "required": "", "id": "m3", "aria-label": "× right maximum", "value": "12"}, []]]], ["small", {"id": "reverse"}, []], ["details", {"class": "group", "id": "more"}, [["summary", {"id": "moreTitle"}, ["More practice"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "cash", "value": "Money"}, []], "Money"]], ["label", {}, [["input", {"type": "checkbox", "id": "hexMode", "value": "Hex"}, []], "Hex"]], ["label", {}, [["input", {"type": "checkbox", "id": "op", "value": "Missing operator"}, []], "Missing\n            operator"]], ["label", {}, [["input", {"type": "checkbox", "id": "make", "value": "Make 24"}, []], "Make 24"]], ["label", {}, [["input", {"type": "checkbox", "id": "chain", "value": "Chain"}, []], "Chain"]], ["label", {}, [["input", {"type": "checkbox", "id": "register", "value": "Registers"}, []], "Registers"]]]], ["label", {"id": "moneySetRow"}, ["Money", ["select", {"id": "moneySet"}, [["option", {"value": "1"}, ["K/M/B & %"]], ["option", {"value": "2", "selected": ""}, ["Ratios, % & per person"]], ["option", {"value": "3"}, ["Growth, ratios & scale"]]]]]], ["label", {"id": "hexSetRow"}, ["Hex", ["select", {"id": "hexSet"}, [["option", {"value": "1"}, ["1–15"]], ["option", {"value": "2", "selected": ""}, ["1–255"]], ["option", {"value": "3"}, ["1–4095"]]]]]], ["label", {"id": "opSetRow"}, ["Missing operator", ["select", {"id": "opSet"}, [["option", {"value": "1"}, ["3–10 with 2–9"]], ["option", {"value": "2", "selected": ""}, ["3–100 with 2–9"]], ["option", {"value": "3"}, ["3–1000 with 2–9"]]]]]], ["label", {"id": "makeSetRow"}, ["Make 24", ["select", {"id": "makeSet"}, [["option", {"value": "1"}, ["Sums & products"]], ["option", {"value": "2", "selected": ""}, ["Grouping & subtraction"]], ["option", {"value": "3"}, ["Fractional steps"]]]]]], ["label", {"id": "chainSetRow"}, ["Chain", ["select", {"id": "chainSet"}, [["option", {"value": "1"}, ["2 updates"]], ["option", {"value": "2", "selected": ""}, ["3 updates"]], ["option", {"value": "3"}, ["4 updates"]]]]]], ["label", {"id": "regSetRow"}, ["Registers", ["select", {"id": "regSet"}, [["option", {"value": "1"}, ["2 values · 2 updates"]], ["option", {"value": "2", "selected": ""}, ["2 values · 3 updates"]], ["option", {"value": "3"}, ["3 values · 4 updates"]]]]]], ["small", {"class": "group"}, ["Assembly · hexadecimal answers"]], ["div", {"class": "choices"}, [["label", {}, [["input", {"type": "checkbox", "id": "rv", "value": "RISC-V"}, []], "RISC-V"]], ["label", {}, [["input", {"type": "checkbox", "id": "intel", "value": "x86"}, []], "x86"]], ["label", {}, [["input", {"type": "checkbox", "id": "mos", "value": "6502"}, []], "6502"]]]], ["label", {"id": "wordSetRow"}, ["RV32I / x86", ["select", {"id": "wordSet"}, [["option", {"value": "1"}, ["Two registers"]], ["option", {"value": "2", "selected": ""}, ["Shifts & XOR"]], ["option", {"value": "3"}, ["Loops · 2–5 passes"]]]]]], ["label", {"id": "byteSetRow"}, ["6502", ["select", {"id": "byteSet"}, [["option", {"value": "1"}, ["A & X"]], ["option", {"value": "2", "selected": ""}, ["XOR & carry"]], ["option", {"value": "3"}, ["Loops · 2–6 passes"]]]]]]]], ["div", {"class": "group"}, [["label", {}, ["Duration", ["select", {"id": "duration"}, [["option", {"value": "30"}, ["30 s"]], ["option", {"value": "60"}, ["60 s"]], ["option", {"selected": "", "value": "120"}, ["120 s"]], ["option", {"value": "300"}, ["300 s"]]]]]], ["details", {"id": "timing"}, [["summary", {"id": "timingTitle"}, ["Flash & recall"]], ["label", {}, ["Show prompt", ["select", {"id": "flash"}, [["option", {"value": "0"}, ["Until answered"]], ["option", {"value": "3000"}, ["3 s"]], ["option", {"value": "1500"}, ["1.5 s"]], ["option", {"value": "750"}, ["750 ms"]], ["option", {"value": "400"}, ["400 ms"]]]]]], ["label", {}, ["Recall", ["select", {"id": "lag"}, [["option", {"value": "0", "selected": ""}, ["None"]], ["option", {"value": "1"}, ["1 answer back"]], ["option", {"value": "2"}, ["2 answers back"]]]]]], ["small", {"id": "recallHelp", "hidden": ""}, ["Use an earlier answer. A miss or skip resets the sequence."]]]], ["small", {"id": "sequenceHelp", "hidden": ""}, ["Chain and Registers hide each step after the selected time, or 1.5 s\n          by default."]]]], ["p", {"id": "intro", "role": "status"}, []], ["button", {"class": "primary", "id": "start"}, ["Start"]], ["details", {"id": "past"}, [["summary", {}, ["History"]], ["div", {"id": "history"}, []]]], ["small", {"id": "version"}, []]]], ["section", {"hidden": "", "id": "play"}, [["header", {}, [["span", {"id": "clock"}, []], ["button", {"id": "finish"}, ["End round"]], ["span", {"id": "score"}, []]]], ["div", {"id": "stage"}, [["small", {"id": "kind"}, []], ["div", {"id": "question"}, []], ["div", {"id": "ask"}, []]]], ["form", {"id": "form"}, [["input", {"id": "answer", "aria-label": "Answer", "autocomplete": "off", "autocorrect": "off", "spellcheck": "false", "enterkeyhint": "go"}, []], ["button", {"id": "submit", "aria-label": "Submit", "class": "primary"}, ["↵"]], ["button", {"type": "button", "id": "skip"}, ["Skip"]]]], ["div", {"id": "keys"}, []], ["p", {"id": "hint", "role": "status"}, []]]], ["section", {"hidden": "", "id": "done"}, [["small", {"id": "label"}, []], ["h1", {"id": "total"}, []], ["p", {"id": "summary"}, []], ["div", {"class": "row"}, [["button", {"class": "primary", "id": "again"}, ["Play again"]], ["button", {"id": "back"}, ["Settings"]]]], ["details", {"id": "review"}, [["summary", {}, ["What did you notice?"]], ["textarea", {"id": "note", "placeholder": "What did it feel like? Where, if anywhere, was there friction?"}, []], ["div", {"class": "row"}, [["button", {"id": "copy"}, ["Copy .human"]], ["button", {"id": "save"}, ["Save round (.json)"]]]], ["small", {"id": "status"}, []]]], ["details", {"id": "attempts"}, [["summary", {"id": "attemptTitle"}, ["Review answers"]], ["div", {"id": "items"}, []]]]]], ["small", {"id": "warning"}, []]]]]);
     const compact = document.createElement("style");
     compact.textContent =
-      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
+      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}#setup h1{display:none}main,main:has(#setup:not([hidden])){margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
     app.append(compact);
     const size = () => {
       if (!dialog.open) return;
@@ -179,7 +177,10 @@
             ...app.querySelectorAll(
               "input,textarea,button,select,summary,a[href]",
             ),
-          ].filter((el) => !el.disabled && el.getClientRects().length);
+          ].filter(
+            (el) =>
+              !el.disabled && el.tabIndex >= 0 && el.getClientRects().length,
+          );
           const idx = list.indexOf(app.activeElement);
           if (
             list.length &&
@@ -238,7 +239,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.3.0";
+      version = "0.3.1";
     $("version").textContent =
       "v" + version + "   ·   " + ("installed" || "direct copy");
     const choices = [
@@ -332,15 +333,57 @@
       $("more").open = choices.slice(4).some((id) => $(id).checked);
       describe();
     }
+    let cleared = null;
     function describe() {
       const modes = checked(),
         extras = choices.slice(4).filter((id) => $(id).checked);
-      $("moreTitle").textContent = extras.length
-        ? "More · " + extras.map((id) => $(id).value).join(", ")
+      const more = $("moreTitle");
+      more.textContent = extras.length
+        ? "More · " +
+          (extras.length <= 3
+            ? extras.map((id) => $(id).value).join(", ")
+            : extras.length + " selected")
         : "More · Money, hex, memory, puzzles, assembly";
+      more.classList.toggle("active", !!extras.length);
+      const flash = +$("flash").value,
+        lag = +$("lag").value;
+      const timing = [
+        flash ? $("flash").selectedOptions[0].textContent : "",
+        lag ? lag + " back" : "",
+      ].filter(Boolean);
+      $("timingTitle").textContent = timing.length
+        ? "Flash & recall · " + timing.join(" · ")
+        : "Flash & recall · Off";
+      $("timingTitle").classList.toggle("active", timing.length > 0);
+      $("clear").textContent = cleared ? "Undo clear" : "Clear selection";
+      $("clear").disabled = !cleared && !modes.length && !lag;
+      $("start").textContent = "Start · " + $("duration").value + " s";
       $("aBounds").hidden = !$("add").checked && !$("sub").checked;
       $("mBounds").hidden = !$("mul").checked && !$("div").checked;
-      $("reverse").hidden = !$("sub").checked && !$("div").checked;
+      const examples = [];
+      if ($("sub").checked) {
+        const a = +$("a1").value,
+          b = +$("a2").value;
+        examples.push("Subtract  " + (a + b) + " − " + b);
+      }
+      if ($("div").checked) {
+        const a = +$("m0").value,
+          b = +$("m3").value;
+        examples.push("Divide  " + a * b + " ÷ " + b);
+      }
+      $("reverse").textContent =
+        (examples.length === 1 ? "Example" : "Examples") +
+        " · " +
+        examples.join("   ·   ");
+      $("sequenceHelp").textContent =
+        "Each step disappears after " +
+        (flash ? $("flash").selectedOptions[0].textContent : "1.5 s") +
+        ". Answer after the last step.";
+      $("recallHelp").textContent = modes.length
+        ? "Reuse the answer " +
+          (lag === 1 ? "one turn" : "two turns") +
+          " back. A miss or skip resets recall."
+        : "Recall only · Start with a sum, then reuse earlier answers.";
       for (const [key, ids] of Object.entries(tuning))
         $(key + "Row").hidden = !ids.some((id) => $(id).checked);
       $("sequenceHelp").hidden = !$("chain").checked && !$("register").checked;
@@ -360,7 +403,9 @@
             problem = "Put the smaller number first in each range.";
         }
       }
+      $("reverse").hidden = !!problem || !examples.length;
       $("intro").textContent = problem;
+      $("start").disabled = !!problem;
       return !problem;
     }
     try {
@@ -374,10 +419,23 @@
       $("warning").textContent = "History unavailable.";
     }
     for (const id of [...choices, ...controls])
-      $(id).oninput = $(id).onchange = describe;
+      $(id).oninput = $(id).onchange = () => {
+        if (choices.includes(id) || id === "lag") cleared = null;
+        describe();
+      };
     $("clear").onclick = () => {
-      for (const id of choices) $(id).checked = false;
-      $("lag").value = "0";
+      if (cleared) {
+        for (const id of choices) $(id).checked = cleared.ids.includes(id);
+        $("lag").value = cleared.lag;
+        cleared = null;
+      } else {
+        cleared = {
+          ids: choices.filter((id) => $(id).checked),
+          lag: $("lag").value,
+        };
+        for (const id of choices) $(id).checked = false;
+        $("lag").value = "0";
+      }
       describe();
     };
     describe();
@@ -1025,6 +1083,7 @@
     }
     const input = $("answer");
     function next() {
+      $("finish").textContent = current.rows.length ? "End round" : "Settings";
       const { modes, lag, flash } = current.config;
       let mode;
       if (!modes.length || (+lag && memory.length >= +lag)) mode = "Recall";
@@ -1035,7 +1094,20 @@
       q = generate(mode, current.config);
       ready = false;
       started = performance.now();
-      $("kind").textContent = q.mode + " · +" + q.points;
+      $("play").classList.toggle("operators", q.type === "op");
+      const kind =
+        q.mode + " · " + q.points + (q.points === 1 ? " pt" : " pts");
+      $("kind").textContent = kind;
+      input.placeholder = q.steps
+        ? "Watch the steps"
+        : q.type === "hex"
+          ? "Hex answer"
+          : q.type === "expr"
+            ? "Expression"
+            : "Answer";
+      $("submit").disabled = !!q.steps;
+      $("submit").tabIndex = q.type === "op" ? -1 : 0;
+      input.tabIndex = q.type === "op" ? -1 : 0;
       $("question").className = ["6502", "RISC-V", "x86"].includes(q.mode)
         ? "code"
         : "";
@@ -1061,27 +1133,39 @@
         button.onpointerdown = (e) => e.preventDefault();
         button.onclick = () => {
           if (!ready) return;
+          if (q.type === "op") {
+            input.value = key;
+            submit(false);
+            return;
+          }
           input.setRangeText(
             key,
             input.selectionStart,
             input.selectionEnd,
             "end",
           );
-          if (q.type === "op") submit(false);
-          else input.focus();
+          input.focus();
         };
         $("keys").append(button);
       }
       const enable = () => {
         ready = true;
         input.readOnly = false;
-        $("ask").textContent = q.ask;
+        $("submit").disabled = false;
+        if (q.steps) {
+          input.placeholder = "Answer";
+          $("kind").textContent = kind;
+        }
+        $("ask").textContent =
+          q.ask || (q.type === "op" ? "Choose the missing operator" : "");
         input.focus();
       };
       if (q.steps) {
         let i = 0;
         const step = () => {
           if (i < q.steps.length) {
+            $("kind").textContent =
+              q.mode + " · Step " + (i + 1) + " of " + q.steps.length;
             $("question").textContent = q.steps[i++];
             reveal = setTimeout(step, +flash || 1500);
           } else {
@@ -1117,6 +1201,7 @@
         ...config.modes,
         ...(+config.lag ? ["Recall −" + config.lag] : []),
       ].join(" · ");
+      cleared = null;
       bag = [];
       persist("prefs", config);
       current = {
@@ -1132,6 +1217,7 @@
       running = true;
       deadline = performance.now() + 1000 * config.duration;
       screen("play");
+      browsing = false;
       $("hint").textContent = "";
       $("score").textContent = "0 pts";
       tick();
@@ -1159,7 +1245,12 @@
         else memory = [...memory, current.rows.at(-1)].slice(-2);
       } else memory = [];
       $("score").textContent = current.points + " pts";
-      $("hint").textContent = ok ? "✓ +" + q.points : skip ? "Skipped" : "Miss";
+      $("hint").className = ok ? "good" : skip ? "" : "miss";
+      $("hint").textContent = ok
+        ? "✓ +" + q.points
+        : skip
+          ? "Skipped"
+          : "Incorrect";
       next();
     }
     function summary(r) {
@@ -1179,16 +1270,13 @@
       historyList.forEach((r, i) => {
         const b = doc.createElement("button");
         b.textContent =
-          r.points +
-          " pts · " +
-          r.config.mode +
-          " · " +
-          new Date(r.date).toLocaleString();
-        b.style.cssText = "display:block;margin:6px 0;width:100%";
+          r.points + " pts · " + new Date(r.date).toLocaleString();
+        const detail = doc.createElement("small");
+        detail.textContent = r.config.mode;
+        b.append(detail);
         b.onclick = () => {
           current = historyList[i];
-          applyConfig(current.config);
-          result();
+          result(true);
         };
         $("history").append(b);
       });
@@ -1210,12 +1298,25 @@
       persist("rounds", historyList);
       result();
     }
-    function result() {
+    let browsing = false;
+    function result(fromHistory = false) {
+      browsing = fromHistory;
+      $("again").textContent = fromHistory ? "Replay settings" : "Play again";
+      $("back").textContent = fromHistory ? "Back to history" : "Settings";
+      const missed = current.rows.filter((row) => !row.ok).length;
+      $("attempts").hidden = !current.rows.length;
+      $("attemptTitle").textContent =
+        "Review answers" +
+        (missed ? " · " + missed + " missed or skipped" : "");
+
       screen("done");
       $("total").textContent = current.points + " pts";
       $("label").textContent = new Date(current.date).toLocaleString();
       $("summary").textContent = summary(current);
       $("review").open = false;
+      $("review").querySelector("summary").textContent = current.note
+        ? "Your notes"
+        : "What did you notice?";
       $("attempts").open = false;
       $("items").replaceChildren();
       $("note").value = current.note;
@@ -1237,6 +1338,7 @@
           (x.ms / 1000).toFixed(2) +
           "s · +" +
           (x.ok ? x.points : 0);
+        if (!x.ok) el.className = "incorrect";
         const small = doc.createElement("small");
         small.textContent = x.work;
         el.append(small);
@@ -1290,16 +1392,52 @@
     }
     $("save").onclick = () =>
       download(JSON.stringify(current, null, 2), "json", "application/json");
+    input.onkeydown = (e) => {
+      if (
+        ready &&
+        q.type === "op" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        /^[+×÷−*/xX-]$/.test(e.key)
+      ) {
+        e.preventDefault();
+        if (!e.repeat) {
+          input.value = e.key;
+          submit(false);
+        }
+      }
+    };
     $("form").onsubmit = (e) => {
       e.preventDefault();
       submit(false);
     };
     $("skip").onclick = () => submit(true);
-    $("finish").onclick = finish;
-    $("again").onclick = $("start").onclick = start;
+    $("finish").onclick = () => {
+      if (current.rows.length) return finish();
+      running = false;
+      clearInterval(timer);
+      clearTimeout(reveal);
+      input.blur();
+      $("back").click();
+    };
+    $("again").onclick = () => {
+      if (browsing) {
+        cleared = null;
+        applyConfig(current.config);
+      }
+      start();
+    };
+    $("start").onclick = start;
     $("back").onclick = () => {
       renderHistory();
       screen("setup");
+      describe();
+      if (browsing) {
+        $("past").open = true;
+        $("past").scrollIntoView({ block: "nearest" });
+      }
+      browsing = false;
     };
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && running) finish();
@@ -1360,18 +1498,6 @@
         e.clientY > r.bottom
       )
         exit();
-    };
-    settings.onclick = () => {
-      if (running) {
-        if (current.rows.length) finish();
-        else {
-          running = false;
-          clearInterval(timer);
-          clearTimeout(reveal);
-        }
-      }
-      $("back").click();
-      $("add").focus();
     };
     return () => {
       dialog.showModal();

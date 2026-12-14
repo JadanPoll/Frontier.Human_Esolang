@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.3.0
+// @version      0.3.1
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -127,18 +127,16 @@
     const app = doc.body.attachShadow({ mode: "closed" });
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
-    const settings = document.createElement("button"),
-      close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.3.0";
-    settings.textContent = "Settings";
+    const close = document.createElement("button");
+    title.textContent = "Mental Bench · 0.3.1";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
-    nav.append(title, settings, close);
+    nav.append(title, close);
     app.append(nav);
     // STATIC_LAYOUT
     const compact = document.createElement("style");
     compact.textContent =
-      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
+      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}#setup h1{display:none}main,main:has(#setup:not([hidden])){margin:0 auto;padding:4px 0 16px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
     app.append(compact);
     const size = () => {
       if (!dialog.open) return;
@@ -170,7 +168,10 @@
             ...app.querySelectorAll(
               "input,textarea,button,select,summary,a[href]",
             ),
-          ].filter((el) => !el.disabled && el.getClientRects().length);
+          ].filter(
+            (el) =>
+              !el.disabled && el.tabIndex >= 0 && el.getClientRects().length,
+          );
           const idx = list.indexOf(app.activeElement);
           if (
             list.length &&
@@ -279,18 +280,6 @@
         e.clientY > r.bottom
       )
         exit();
-    };
-    settings.onclick = () => {
-      if (running) {
-        if (current.rows.length) finish();
-        else {
-          running = false;
-          clearInterval(timer);
-          clearTimeout(reveal);
-        }
-      }
-      $("back").click();
-      $("add").focus();
     };
     return () => {
       dialog.showModal();
