@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.5.0
+// @version      0.5.1
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -139,7 +139,7 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.5.0";
+    title.textContent = "Mental Bench · 0.5.1";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, close);
@@ -267,7 +267,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.5.0";
+      version = "0.5.1";
     $("version").textContent =
       "v" + version + "   ·   " + ("installed" || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -884,9 +884,11 @@
       const tokens =
         s
           .replace(/\s/g, "")
-          .replace(/×/g, "*")
+          // Juxtaposed factors have the same precedence as explicit products.
+          .replace(/[0-9)](?=\()|\)(?=\d)/g, "$&*")
+          .replace(/[×xX·⋅]/g, "*")
           .replace(/÷/g, "/")
-          .replace(/−/g, "-")
+          .replace(/[−–—]/g, "-")
           .match(/\d+|./g) || [];
       let i = 0;
       const used = [];
@@ -897,7 +899,7 @@
           if (tokens[i++] !== ")") throw Error();
           return v;
         }
-        if (!/^\d+$/.test(t)) throw Error();
+        if (!/^[1-9]$/.test(t)) throw Error();
         used.push(+t);
         return +t;
       }
@@ -906,6 +908,7 @@
         while (["*", "/"].includes(tokens[i])) {
           const op = tokens[i++],
             n = atom();
+          if (op === "/" && n === 0) throw Error();
           v = op === "*" ? v * n : v / n;
         }
         return v;
@@ -977,7 +980,7 @@
         solution,
         4 * l,
         "One solution shown. Other valid expressions count.",
-        { numbers, type: "expr", ask: "Make 24" },
+        { numbers, type: "expr", ask: "Use each digit once" },
       );
     }
     // Generated, bounded register-only programs. Operands are 32-bit unsigned
@@ -1292,17 +1295,18 @@
       "Divide",
       ...cashModes,
     ]);
+    function autoAdvance(question) {
+      return (
+        speedModes.has(question.mode) ||
+        question.unit !== undefined ||
+        question.type === "expr"
+      );
+    }
     let pendingUnit, pendingQuestion;
     function acceptArithmetic(event) {
       clearTimeout(pendingUnit);
       pendingQuestion = null;
-      if (
-        !running ||
-        !ready ||
-        event.isComposing ||
-        !(speedModes.has(q.mode) || q.unit !== undefined)
-      )
-        return;
+      if (!running || !ready || event.isComposing || !autoAdvance(q)) return;
       if (!valid(q, input.value)) return;
       // A bare coefficient may still grow into another equivalent unit.
       if (
@@ -1362,7 +1366,7 @@
           : q.type === "expr"
             ? "Expression"
             : "Answer";
-      $("submit").hidden = speedModes.has(q.mode) || q.unit !== undefined;
+      $("submit").hidden = autoAdvance(q);
       $("submit").disabled = !!q.steps;
       $("submit").tabIndex = q.type === "op" ? -1 : 0;
       input.tabIndex = q.type === "op" ? -1 : 0;
@@ -1414,6 +1418,8 @@
             "end",
           );
           input.focus();
+          // setRangeText does not fire input when the last tap is a closing parenthesis.
+          if (q.type === "expr") acceptArithmetic({ type: "keypad" });
         };
         $("keys").append(button);
       }
@@ -1714,8 +1720,7 @@
     };
     $("form").onsubmit = (e) => {
       e.preventDefault();
-      if (running && (speedModes.has(q.mode) || q.unit !== undefined))
-        return acceptArithmetic(e);
+      if (running && autoAdvance(q)) return acceptArithmetic(e);
       submit(false);
     };
     $("skip").onclick = () => submit(true);
