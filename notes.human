@@ -14,3 +14,10 @@ like i used logic to justify it but the tight feedback loops(like the answer sim
 match better like 19 x 5 95, 19: x 6 114..
 
 does that make sense? i inow this sounds crazy
+
+
+I think of the advantages with problem space as a RISCV vs x86 argument.
+Or using ISA utility reasoning. Being able to pattern match any multiples from 13 to 20 by 1 to 12 
+simply unlocks enormous speed with much tougher numbers and less pressure on your working memory where actually logically working through 
+stuff doesn’t really shine through until more difficult numbers, it’s like Charles babbages dilemma in designing the difference engine 
+on how many gear teeth he should use
