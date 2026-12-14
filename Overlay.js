@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.4.2
+// @version      0.5.0
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -94,14 +94,25 @@
       : typeof GM !== "undefined" && GM.getValue
         ? GM.getValue.bind(GM)
         : null;
-  let initialPrefs;
-  if (read)
-    Promise.resolve()
-      .then(() => read("JadanPoll.HumanBench.v1.prefs"))
-      .then((value) => {
-        initialPrefs = value;
-      })
-      .catch(() => {});
+  let initialPrefs,
+    prefsRevision = 0;
+  function refreshPrefs() {
+    const revision = ++prefsRevision;
+    if (read)
+      Promise.resolve()
+        .then(() => read("JadanPoll.HumanBench.v1.prefs"))
+        .then((value) => {
+          if (revision === prefsRevision) initialPrefs = value;
+        })
+        .catch(() => {});
+  }
+  refreshPrefs();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshPrefs();
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) refreshPrefs();
+  });
   let launch;
   launcher.onclick = (e) => {
     if (moved && e.detail) {
@@ -128,7 +139,7 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.4.2";
+    title.textContent = "Mental Bench · 0.5.0";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, close);
@@ -229,6 +240,10 @@
       getItem: (key) => cache.get(key),
       setItem(key, value) {
         cache.set(key, value);
+        if (key === prefix + "prefs") {
+          prefsRevision++;
+          initialPrefs = value;
+        }
         if (typeof GM_setValue === "function") GM_setValue(key, value);
         else if (typeof GM !== "undefined" && GM.setValue)
           Promise.resolve(GM.setValue(key, value)).catch(() => {
@@ -247,26 +262,39 @@
     latest.rel = "noopener noreferrer";
     latest.textContent = "Latest standalone ↗";
     $("version").replaceChildren(latest);
+    let restoreRevision = 0;
     const restore = async () => {
+      const revision = ++restoreRevision,
+        before = historyList;
       if (!read) return;
       try {
         const rounds = await read(prefix + "rounds");
 
-        if (rounds && running) {
+        if (rounds && revision === restoreRevision) {
           const saved = JSON.parse(rounds);
           if (Array.isArray(saved)) {
-            historyList = saved;
+            if (before === historyList) historyList = saved;
+            else {
+              // A quick finish may beat an asynchronous manager read.
+              const recent = historyList.filter((r) => !before.includes(r));
+              historyList = [
+                ...recent,
+                ...saved.filter((r) => !recent.some((x) => x.date === r.date)),
+              ].slice(0, 20);
+              persist("rounds", historyList);
+            }
             renderHistory();
           }
         }
       } catch {
-        $("warning").textContent = "Could not restore previous settings.";
+        $("warning").textContent = "Could not restore round history.";
       }
     };
     const exit = () => {
-      if (running && current.rows.length) finish();
+      if (running && (current.rows.length || pendingQuestion === q)) finish();
       else {
         running = false;
+        clearTimeout(pendingUnit);
         clearInterval(timer);
         clearTimeout(reveal);
       }
@@ -295,6 +323,13 @@
         exit();
     };
     return () => {
+      if (initialPrefs && initialPrefs !== cache.get(prefix + "prefs")) {
+        try {
+          applyConfig(JSON.parse(initialPrefs));
+        } catch {
+          $("warning").textContent = "Could not restore previous settings.";
+        }
+      }
       dialog.showModal();
       frame.contentWindow.focus();
       start();

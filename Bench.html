@@ -682,6 +682,77 @@
         grid-column: 2;
       }
     }
+    #beats {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+    #beats:not(:empty) {
+      margin: 12px auto 18px;
+    }
+    #beats i {
+      width: 26px;
+      height: 5px;
+      border-radius: 4px;
+      background: #dbe4e2;
+    }
+    #beats i.seen {
+      background: #99c9bb;
+    }
+    #beats i.active {
+      background: #006651;
+      transform: scaleY(1.7);
+    }
+    #question.gap {
+      visibility: hidden;
+    }
+    #question.answerPhase {
+      color: #006651;
+    }
+    #setup .variants {
+      margin: 14px 0 0;
+      border-top: 1px solid #dbe4e2;
+      padding-top: 10px;
+    }
+    #setup .variants small {
+      margin: 0 0 6px;
+    }
+    #setup .variants div {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #setup .variants button {
+      padding: 6px 11px;
+      min-height: 37px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #setup .variants button[aria-pressed="true"] {
+      color: #005741;
+      background: #dceee7;
+      border-color: #94c5b5;
+      font-weight: 600;
+    }
+    #setup .variants button[aria-pressed="true"]::before {
+      content: "✓ ";
+      font-size: 12px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #question.arrive {
+        animation: arrive 0.14s ease-out;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0.32;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    }
   </style>
   <main>
     <section id="setup">
@@ -915,6 +986,12 @@
                   <option value="2" selected>2 values · 3 updates</option>
                   <option value="3">3 values · 4 updates</option>
                 </select></label
+              ><label id="opsRow"
+                >Updates<select id="ops">
+                  <option value="+" selected>Add</option>
+                  <option value="−" selected>Subtract</option>
+                  <option value="×" selected>Double</option>
+                </select></label
               ><small id="sequenceHelp"></small
               ><small
                 >Chain updates one value. Registers asks you to track
@@ -940,6 +1017,13 @@
                   <option value="2" selected>3–100 with 2–9</option>
                   <option value="3">3–1000 with 2–9</option>
                 </select></label
+              ><label id="missingRow"
+                >Missing signs<select id="missing">
+                  <option value="+" selected>+</option>
+                  <option value="−" selected>−</option>
+                  <option value="×" selected>×</option>
+                  <option value="÷" selected>÷</option>
+                </select></label
               ><label id="makeSetRow"
                 >Make 24<select id="makeSet">
                   <option value="1">Sums & products</option>
@@ -959,7 +1043,13 @@
                 >
               </div>
               <label id="wordSetRow"
-                >RV32I / x86<select id="wordSet">
+                >RISC-V<select id="wordSet">
+                  <option value="1">Two registers</option>
+                  <option value="2" selected>Shifts & XOR</option>
+                  <option value="3">Loops · 2–5 passes</option>
+                </select></label
+              ><label id="x86SetRow"
+                >x86<select id="x86Set">
                   <option value="1">Two registers</option>
                   <option value="2" selected>Shifts & XOR</option>
                   <option value="3">Loops · 2–5 passes</option>
@@ -984,10 +1074,12 @@
                   <option value="2" selected>1–255</option>
                   <option value="3">1–4095</option>
                 </select></label
-              ><small
-                >Convert between decimal and hexadecimal in both
-                directions.</small
-              >
+              ><label id="directionRow"
+                >Direction<select id="direction">
+                  <option value="1" selected>Hex → decimal</option>
+                  <option value="2" selected>Decimal → hex</option>
+                </select></label
+              ><small>Choose one or both directions.</small>
             </section>
             <section id="pane-timing" hidden>
               <label id="flashRow"
@@ -1003,6 +1095,7 @@
                   <option value="0" selected>None</option>
                   <option value="1">1 answer back</option>
                   <option value="2">2 answers back</option>
+                  <option value="3">Mix 1 and 2 back</option>
                 </select></label
               ><small id="recallHelp"></small
               ><small
@@ -1041,6 +1134,7 @@
       </header>
       <div id="stage">
         <small id="kind"></small>
+        <div id="beats" aria-hidden="true"></div>
         <div id="question"></div>
         <div id="ask"></div>
       </div>
@@ -1096,7 +1190,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.4.2";
+      version = "0.5.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -1119,23 +1213,81 @@
     const tuning = {
       hexSet: ["hexMode"],
       opSet: ["op"],
+      missing: ["op"],
       makeSet: ["make"],
       chainSet: ["chain"],
       regSet: ["register"],
-      wordSet: ["rv", "intel"],
+      wordSet: ["rv"],
+      x86Set: ["intel"],
+      direction: ["hexMode"],
+      ops: ["chain", "register"],
       byteSet: ["mos"],
     };
     const ranges = ["a0", "a1", "a2", "a3", "m0", "m1", "m2", "m3"];
-    const controls = [
-      "duration",
-      "flash",
-      "lag",
-      ...ranges,
-      ...Object.keys(tuning),
-    ];
+    const controls = ["duration", "flash", "lag", ...ranges];
     const checked = () =>
       choices.filter((id) => $(id).checked).map((id) => $(id).value);
-    let bag = [];
+    // Preserve old single selections, then shuffle each active set independently.
+    const variants = {};
+    function selectVariants(key, values) {
+      const group = variants[key],
+        valid = group.buttons.filter((b) => values.includes(b.value));
+      for (const b of group.buttons)
+        b.setAttribute(
+          "aria-pressed",
+          String((valid.length ? valid : group.defaults).includes(b)),
+        );
+    }
+    function selected(key) {
+      return variants[key].buttons
+        .filter((b) => b.getAttribute("aria-pressed") === "true")
+        .map((b) => b.value);
+    }
+    for (const key of Object.keys(tuning)) {
+      const src = $(key),
+        row = $(key + "Row"),
+        panel = document.createElement("div"),
+        title = document.createElement("small"),
+        line = document.createElement("div");
+      panel.className = "variants";
+      panel.id = row.id;
+      panel.setAttribute("role", "group");
+      title.textContent = row.firstChild.textContent.trim();
+      title.id = key + "Title";
+      panel.setAttribute("aria-labelledby", title.id);
+      const buttons = [],
+        defaults = [];
+      variants[key] = { buttons, defaults };
+      for (const choice of src.options) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = choice.textContent;
+        b.value = choice.value;
+        if (choice.defaultSelected) defaults.push(b);
+        b.setAttribute("aria-pressed", String(choice.defaultSelected));
+        b.onclick = () => {
+          const list = selected(key);
+          if (list.length === 1 && list[0] === b.value) return;
+          b.setAttribute("aria-pressed", String(!list.includes(b.value)));
+        };
+        buttons.push(b);
+        line.append(b);
+      }
+      panel.append(title, line);
+      row.replaceWith(panel);
+    }
+    let bag = [],
+      pools = new Map(),
+      activeLag = 0;
+    function draw(key, values) {
+      if (!pools.get(key)?.length) pools.set(key, [...values]);
+      const pool = pools.get(key);
+      return pool.splice(rand(0, pool.length - 1), 1)[0];
+    }
+    function nextLag(cfg) {
+      return +cfg.lag === 3 ? draw("lag", [1, 2]) : +cfg.lag;
+    }
+
     let historyList = [],
       current,
       q,
@@ -1191,8 +1343,17 @@
         }
         let v = config[id];
         if (old && id === "lag" && config.mode !== "Recall") v = "0";
-        if (old && id in tuning) v = config.level;
+
         if ([...el.options].some((o) => o.value === String(v))) el.value = v;
+      }
+      for (const key of Object.keys(tuning)) {
+        const v =
+          config[key] ??
+          (key === "x86Set" ? config.wordSet : undefined) ??
+          (old && !["ops", "direction", "missing"].includes(key)
+            ? config.level
+            : undefined);
+        selectVariants(key, [v].flat().map(String));
       }
       showFamily(
         Object.keys(groups).find((key) =>
@@ -1256,7 +1417,11 @@
         ...modes.filter((m) => !cashModes.includes(m)),
         cashCount ? "Money (" + cashCount + ")" : "",
         flash ? "Flash " + $("flash").selectedOptions[0].textContent : "",
-        lag ? "Recall " + lag + " back" : "",
+        lag
+          ? lag === 3
+            ? "Recall 1 or 2 back"
+            : "Recall " + lag + " back"
+          : "",
       ]
         .filter(Boolean)
         .join(" · ");
@@ -1286,7 +1451,11 @@
         ". Answer after the last step.";
       $("recallHelp").textContent = modes.length
         ? "Reuse the answer " +
-          (lag === 1 ? "one turn" : "two turns") +
+          (lag === 1
+            ? "one turn"
+            : lag === 3
+              ? "one or two turns"
+              : "two turns") +
           " back. A miss or skip resets recall."
         : "Recall only · Start with a sum, then reuse earlier answers.";
       for (const [key, ids] of Object.entries(tuning))
@@ -1593,31 +1762,44 @@
         },
       );
     }
-    function sequence(l, registers) {
+    function sequence(l, registers, operations) {
       const names = registers ? "ABC".slice(0, l === 3 ? 3 : 2) : "A";
       const data = {},
         steps = [];
       for (const n of names) {
-        data[n] = rand(3, l * 12);
+        data[n] = rand(l + 2, l * 12);
         steps.push(n + " = " + data[n]);
       }
+      // Touch every displayed register before repeating one. Reserve one unit
+      // for each remaining subtraction so selected operations never change.
+      const remaining = [...names];
       for (let i = 0; i <= l; i++) {
-        const n = pick(names),
-          op = pick(["+", "−", "×"]),
-          v = op === "×" ? 2 : rand(1, 9);
-        const sign = op === "−" && data[n] < v ? "+" : op;
+        const n = remaining.length
+          ? remaining.splice(rand(0, remaining.length - 1), 1)[0]
+          : pick(names);
+        const sign = pick(operations);
+        const v =
+          sign === "×"
+            ? 2
+            : sign === "−"
+              ? rand(1, Math.min(9, data[n] - (l - i)))
+              : rand(1, 9);
         data[n] =
           sign === "+" ? data[n] + v : sign === "×" ? data[n] * v : data[n] - v;
         steps.push(n + " ← " + n + " " + sign + " " + v);
       }
       const target = pick(names),
         sum = registers && l > 1 && rand(0, 1);
+      const pair = sum ? pick(l === 3 ? ["AB", "AC", "BC"] : ["AB"]) : null;
       return item(
         steps.join(" → "),
-        sum ? data.A + data.B : data[target],
+        sum ? data[pair[0]] + data[pair[1]] : data[target],
         steps.length + Number(sum),
         JSON.stringify(data),
-        { steps, ask: sum ? "A + B = ?" : target + " = ?" },
+        {
+          steps,
+          ask: sum ? pair[0] + " + " + pair[1] + " = ?" : target + " = ?",
+        },
       );
     }
     // Evaluate arithmetic using a small grammar, without executing input as JavaScript.
@@ -1841,15 +2023,13 @@
     }
 
     function generate(mode, cfg) {
-      const l =
-        +cfg[
-          Object.keys(tuning).find((key) =>
-            tuning[key].some((id) => $(id).value === mode),
-          )
-        ] || 2;
+      const key = Object.keys(tuning).find((key) =>
+        tuning[key].some((id) => $(id).value === mode),
+      );
+      const l = key ? Number(draw(key, cfg[key])) : 2;
       if (cashModes.includes(mode))
         return { ...money(cashModes.indexOf(mode)), mode };
-      const lag = +cfg.lag;
+      const lag = activeLag;
       let t;
       switch (mode) {
         case "Add":
@@ -1886,12 +2066,15 @@
 
         case "Hex": {
           const n = rand(1, [0, 15, 255, 4095][l]);
-          t = rand(0, 1)
-            ? item("$" + hex(n), n, l + 1, "Base 16 to 10", { ask: "Decimal?" })
-            : item(n + "", hex(n), l + 1, "Base 10 to 16", {
-                ask: "Hex? $",
-                type: "hex",
-              });
+          t =
+            draw("direction", cfg.direction) === "1"
+              ? item("$" + hex(n), n, l + 1, "Base 16 to 10", {
+                  ask: "Decimal?",
+                })
+              : item(n + "", hex(n), l + 1, "Base 10 to 16", {
+                  ask: "Hex? $",
+                  type: "hex",
+                });
           break;
         }
         case "RISC-V":
@@ -1903,7 +2086,7 @@
           break;
         case "Registers":
         case "Chain":
-          t = sequence(l, mode === "Registers");
+          t = sequence(l, mode === "Registers", cfg.ops);
           break;
         case "Recall": {
           const v = rand(2, 9 * l);
@@ -1961,7 +2144,7 @@
         case "Missing operator": {
           const x = rand(3, 10 ** l),
             y = rand(2, 9),
-            o = pick(["+", "−", "×", "÷"]);
+            o = draw("missing", cfg.missing);
           const left = o === "÷" ? x * y : x,
             result = { "+": x + y, "−": x - y, "×": x * y, "÷": x }[o];
           t = item(
@@ -1979,7 +2162,7 @@
         default:
           throw Error(mode);
       }
-      return { ...t, mode };
+      return { ...t, mode, variant: key ? l : undefined };
     }
     // Compare decimal strings at a common scale without floating-point rounding.
     function scaledDecimal(text, unit) {
@@ -2032,9 +2215,10 @@
       "Divide",
       ...cashModes,
     ]);
-    let pendingUnit;
+    let pendingUnit, pendingQuestion;
     function acceptArithmetic(event) {
       clearTimeout(pendingUnit);
+      pendingQuestion = null;
       if (
         !running ||
         !ready ||
@@ -2050,6 +2234,7 @@
         !/[kmb%]$/i.test(input.value.trim())
       ) {
         const question = q;
+        if (performance.now() < deadline) pendingQuestion = q;
         pendingUnit = setTimeout(
           () => {
             if (running && ready && q === question && valid(q, input.value))
@@ -2059,12 +2244,18 @@
         );
       } else submit(false);
     }
+    // Keep the keyboard open across timed steps without accepting early answers.
+    input.addEventListener("beforeinput", (e) => {
+      if (!ready) e.preventDefault();
+    });
     input.addEventListener("input", acceptArithmetic);
     input.addEventListener("compositionend", acceptArithmetic);
     function next() {
       clearTimeout(pendingUnit);
+      pendingQuestion = null;
       $("finish").textContent = current.rows.length ? "End round" : "Settings";
-      const { modes, lag, flash } = current.config;
+      const { modes, flash } = current.config;
+      const lag = activeLag;
       let mode;
       if (!modes.length || (+lag && memory.length >= +lag)) mode = "Recall";
       else {
@@ -2075,8 +2266,17 @@
       ready = false;
       started = performance.now();
       $("play").classList.toggle("operators", q.type === "op");
+      const question = $("question"),
+        beats = $("beats");
+      beats.replaceChildren();
       const kind =
-        q.mode + " · " + q.points + (q.points === 1 ? " pt" : " pts");
+        "#" +
+        (current.rows.length + 1) +
+        " · " +
+        q.mode +
+        " · " +
+        q.points +
+        (q.points === 1 ? " pt" : " pts");
       $("kind").textContent = kind;
       input.placeholder = q.steps
         ? "Watch the steps"
@@ -2094,7 +2294,7 @@
         : "";
       $("ask").textContent = "";
       input.value = "";
-      input.readOnly = !!q.steps;
+      input.readOnly = false;
       input.inputMode =
         q.type === "expr" || q.type === "hex"
           ? "text"
@@ -2142,7 +2342,7 @@
       }
       const enable = () => {
         ready = true;
-        input.readOnly = false;
+        input.value = "";
         $("submit").disabled = false;
         if (q.steps) {
           input.placeholder = "Answer";
@@ -2153,21 +2353,36 @@
         input.focus();
       };
       if (q.steps) {
+        input.focus();
+        const dots = q.steps.map(() => document.createElement("i"));
+        beats.append(...dots);
         let i = 0;
         const step = () => {
-          if (i < q.steps.length) {
-            $("kind").textContent =
-              q.mode + " · Step " + (i + 1) + " of " + q.steps.length;
-            $("question").textContent = q.steps[i++];
-            reveal = setTimeout(step, +flash || 1500);
-          } else {
-            $("question").textContent = "";
+          if (!running) return;
+          if (i === q.steps.length) {
+            question.className = "answerPhase";
+            question.textContent = q.ask;
             enable();
+            $("ask").textContent = "";
+            return;
           }
+          $("kind").textContent =
+            q.mode + " · Step " + (i + 1) + " of " + q.steps.length;
+          question.textContent = q.steps[i];
+          question.className = "arrive";
+          dots[i].className = "active";
+          reveal = setTimeout(() => {
+            question.className = "gap";
+            dots[i++].className = "seen";
+            reveal = setTimeout(step, 100);
+          }, +flash || 1500);
         };
         step();
       } else {
-        $("question").textContent = q.prompt;
+        question.textContent = q.prompt;
+        // Restart the cue even if a fixed range produced the identical prompt.
+        void question.offsetWidth;
+        question.classList.add("arrive");
         enable();
         if (+flash)
           reveal = setTimeout(() => {
@@ -2194,13 +2409,18 @@
       const config = Object.fromEntries(
         controls.map((id) => [id, $(id).value]),
       );
+      for (const key of Object.keys(tuning)) config[key] = selected(key);
       config.modes = checked();
       config.mode = [
         ...config.modes,
-        ...(+config.lag ? ["Recall −" + config.lag] : []),
+        ...(+config.lag
+          ? [+config.lag === 3 ? "Recall 1 or 2 back" : "Recall −" + config.lag]
+          : []),
       ].join(" · ");
       cleared = null;
       bag = [];
+      pools.clear();
+      activeLag = nextLag(config);
       persist("prefs", config);
       current = {
         version,
@@ -2229,19 +2449,15 @@
       clearTimeout(reveal);
       const response = skip ? "" : input.value.trim(),
         ok = !skip && valid(q, response);
-      current.rows.push({
-        ...q,
-        response,
-        ok,
-        ms: Math.round(performance.now() - started),
-      });
+      recordAnswer(response, ok);
       if (ok) {
-        current.points += q.points;
         if (!+current.config.lag) memory = [];
         else if (q.mode === "Recall" && current.config.modes.length)
           memory = [];
         else memory = [...memory, current.rows.at(-1)].slice(-2);
       } else memory = [];
+      if ((q.mode === "Recall" && q.prompt.startsWith("ANS[")) || !ok)
+        activeLag = nextLag(current.config);
       $("score").textContent = current.points + " pts";
       $("hint").className = ok ? "good" : skip ? "" : "miss";
       $("hint").textContent = ok
@@ -2250,6 +2466,15 @@
           ? "Skipped"
           : "Incorrect";
       next();
+    }
+    function recordAnswer(response, ok) {
+      current.rows.push({
+        ...q,
+        response,
+        ok,
+        ms: Math.round(performance.now() - started),
+      });
+      if (ok) current.points += q.points;
     }
     function summary(r) {
       const n = r.rows.filter((x) => x.ok).length;
@@ -2282,8 +2507,11 @@
     }
     function finish() {
       if (!running) return;
+      if (pendingQuestion === q && ready && valid(q, input.value))
+        recordAnswer(input.value.trim(), true);
       running = false;
       clearTimeout(pendingUnit);
+      pendingQuestion = null;
       clearInterval(timer);
       clearTimeout(reveal);
       input.blur();
@@ -2415,9 +2643,10 @@
     };
     $("skip").onclick = () => submit(true);
     $("finish").onclick = () => {
-      if (current.rows.length) return finish();
+      if (current.rows.length || pendingQuestion === q) return finish();
       running = false;
       clearTimeout(pendingUnit);
+      pendingQuestion = null;
       clearInterval(timer);
       clearTimeout(reveal);
       input.blur();

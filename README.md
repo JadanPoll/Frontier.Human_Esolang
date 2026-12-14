@@ -12,6 +12,12 @@ The userscript runs on ordinary HTTP and HTTPS pages where the manager grants ac
 
 If you installed the old Zetamac shortcut, replace it with the new script and enable site access. The bundled version follows manager updates. **Latest standalone** checks GitHub on launch using the [tree viewer’s approach](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html). Bookmark the Play link above. A commit-specific URL stays pinned. A failed version check leaves a warning on the branch copy.
 
+### Mixing exercises
+
+Tap multiple options within a drill to mix them. Keep at least one option in each active group. Each selected range or snippet family appears once per shuffle. RISC-V and x86 have independent settings. Hex can run in both directions. Missing operator lets you choose the signs to practice.
+
+**Chain** tracks one value. **Registers** tracks two or three. Choose the sequence lengths and the allowed updates (add, subtract, double). Each update is drawn independently, so repeats count twice. A moving marker and a 100 ms gap separate steps, even identical ones. Every register gets an update. After the last step, answer for the named register or pair.
+
 ### Money
 
 Select any combination of the seven question types. A bare number uses the unit named in the prompt. An explicit suffix overrides that unit. For $2M, enter `2` when asked for millions, `2m`, `2000K`, `.002b` or `$2000000`. The K/M/B keys work with a numeric keyboard. Percent questions accept a number with or without %. A correct suffix advances immediately. Bare money answers wait up to 320 ms for continued typing. Enter accepts a correct value immediately.
@@ -32,7 +38,7 @@ After the round, open **What did you notice?** to write freely. **Review answers
 
 Add, Subtract, Multiply and Divide advance as soon as the answer matches. Keep typing or correct mistakes without a penalty. Skip moves on for zero points. Operator taps submit immediately. For drills outside arithmetic, money and operators use Enter or ↵. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
 
-Open **Flash & recall** to change exposure or reuse an earlier answer. Recall defaults to **None**. Choose one or two to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
+Open **Flash & recall** to change exposure or reuse an earlier answer. Recall defaults to **None**. Choose one, two or a shuffled mix of both to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
 
 The assembly modes interpret short generated snippets. Immediates are decimal on RV32I and x86, hexadecimal on 6502. Register answers use hexadecimal. Carry takes 0 or 1. These are bounded instruction subsets. Only the 6502 has a companion hardware model so far.
 
