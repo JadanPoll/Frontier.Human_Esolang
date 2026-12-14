@@ -6,7 +6,55 @@
 
 The tables are a menu of prompts. **Play** names an existing mode. **Idea** marks a variation to try manually or implement later. Examples illustrate a family, and the generator may use different numbers. Moving right changes one demand where possible. Which direction feels harder is open.
 
-[Numbers](#numbers) · [Missing digits](#complete-the-missing-digits) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
+[Human ISA](#designing-a-human-isa-why-train-small-problem-spaces) · [Numbers](#numbers) · [Missing digits](#complete-the-missing-digits) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
+
+## Designing a human ISA: why train small problem spaces?
+
+The ISA analogy is not merely a naming convention for Human Esolang. It gives us an engineering question: **which operations should become readily available cognitive primitives, and which should remain compositions of those primitives?** The aim is not to memorize the largest possible table, nor to solve every problem from first principles. It is to acquire a repertoire that makes substantially larger computations cheaper.
+
+Consider practicing multiplication with factors restricted to 13–20 and 1–12: only 96 ordered pairs. The repeated encounters and short feedback loop allow an answer that initially required calculation to become familiar enough to retrieve, sometimes before the deliberate calculation begins. See [the original introspective account](notes.human): the player describes a sense of numerical consonance or discordance, then a tentative pattern completion, and finally explicit computation if the earlier routes prove insufficient. These are observations about subjective strategy, not established separate neural mechanisms.
+
+### Instruction utility rather than sheer difficulty
+
+| Available primitives | One possible implementation of 187 × 7 |
+|---|---|
+| Single-digit products | 700 + 560 + 49 = 1,309 |
+| Extended multiplication repertoire | 126 × 10 + 49 = 1,309, using 18 × 7 directly |
+
+If 18 × 7 is immediately retrievable, the second route needs fewer partial products and fewer intermediate values to maintain. The benefit is not that 18 × 7 is intrinsically difficult; it is that it can act as a building block in harder problems. The same idea applies to division, proportions, estimation and other domains where familiar numerical relationships can be reused.
+
+This resembles the design tradeoff behind a small RISC-style instruction set versus a richer instruction repertoire, and, more loosely, Babbage's design problem of how much numerical structure to embody in a calculating mechanism. A larger repertoire is not automatically better: every addition has acquisition and retention costs, and a rarely useful primitive may not repay them. Conversely, restricting oneself to the smallest possible primitives can impose unnecessary decomposition and working-memory costs.
+
+The analogy has limits. An ISA is an architectural contract, not a claim about how its instructions are physically implemented. Human retrieval is variable, context-sensitive and fallible; deliberate procedures can become automated with practice. The useful correspondence is the separation between available operations, their execution costs, and the strategies that compose them.
+
+| Architecture concept | Human counterpart |
+|---|---|
+| Instruction repertoire | Familiar operations and numerical relationships |
+| Instruction latency | Time to retrieve or execute an operation |
+| Register pressure | Intermediate values competing for working memory |
+| Instruction selection | Choosing a decomposition or shortcut |
+| Instruction extension | Acquiring a reusable, increasingly automatic operation |
+| Workload profiling | Discovering which primitives repeatedly help in meaningful tasks |
+
+### What should be internalized?
+
+Candidate extensions include products from 13–20 × 1–12, squares, complements to 100 and 1,000, common fractions and percentages, powers of two, decimal–hexadecimal equivalences, and multiples of 25 or 125. Their utility depends on the computations we actually want to perform. A programmer inspecting register values and a person doing financial arithmetic may benefit from different repertoires.
+
+There are three complementary capabilities to develop:
+
+- **Acquisition:** make useful primitives readily accessible through repeated, low-friction practice.
+- **Composition:** learn to recognize when those primitives can replace a longer procedure.
+- **Scheduling:** organize the calculation so fewer intermediate values must be retained at once.
+
+A small problem space favors repeated retrieval and rapid correction; a broad problem space places greater demands on generalizable computation and strategy selection. Neither is inherently superior. Problem-space cardinality, difficulty and compositional utility are distinct training variables. A drill can be easy yet valuable because it develops a constituent capability that is costly inside a larger task.
+
+### Does the instruction extension actually pay off?
+
+A useful experiment is to compare performance on fresh three-digit-by-one-digit products before and after practicing the restricted table. Use matched but untrained problems whose efficient decomposition can exploit the new facts (e.g., 173 × 8 before and 178 × 7 afterward), alongside comparable problems that do not benefit as directly. Examine accuracy, response latency, and reported intermediate-value burden. Also note whether the player spontaneously uses the new decomposition: adding an instruction does not guarantee that the cognitive equivalent of a compiler will select it.
+
+Fast retrieval of trained pairs alone demonstrates acquisition, not transfer. Improved performance on larger problems is evidence of practical leverage; comparing routes and control problems helps distinguish that leverage from general practice effects. The automatic acceptance of correct answers makes rapid experimentation pleasant, but eventual correctness does not establish first-attempt accuracy.
+
+The broader design objective is **computational leverage per unit of acquisition and retention effort**, not maximum memorization or maximum difficulty. Mental Bench lets us play with the design of that repertoire, observe what becomes intuitive, and discover which constituent capabilities unlock more ambitious mental computation.
 
 ## Numbers
 
