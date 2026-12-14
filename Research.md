@@ -48,6 +48,39 @@ There are three complementary capabilities to develop:
 
 A small problem space favors repeated retrieval and rapid correction; a broad problem space places greater demands on generalizable computation and strategy selection. Neither is inherently superior. Problem-space cardinality, difficulty and compositional utility are distinct training variables. A drill can be easy yet valuable because it develops a constituent capability that is costly inside a larger task.
 
+### The reasonable compositional frontier
+
+A further observation from practice: intuitively mastering a harder arithmetic repertoire can make the previously familiar repertoire feel substantially more instantaneous and trivial. This suggests that expansion and consolidation need not be separate phases. A more demanding operation may repeatedly recruit simpler operations, enrich their associations, or encourage more economical strategies. It may also simply change one's perception of difficulty. These are competing or complementary explanations, not established causal mechanisms.
+
+The human ISA can therefore exhibit several directions of transfer:
+
+| Direction | Possible effect |
+|---|---|
+| Upward | Automated primitives reduce the cost of composing harder operations. |
+| Downward | Training harder compositions reinforces or reorganizes capabilities already acquired. |
+| Lateral | Familiar relationships and strategies help with neighboring, untrained problems. |
+
+The **reasonable compositional frontier** is the region where new demands are substantial enough to develop competence, yet familiar and constrained enough that existing abilities can be recruited productively and feedback remains informative. Operating here may consolidate lower levels more economically than continuing to drill them in isolation.
+
+But the frontier is multidimensional. Moving from a 12-times table to a 20-times table and then a 30-times table extends the same axis. Each extension can be useful, and learning the 30-times table might make the 20-times table feel even more trivial. Nevertheless, the marginal benefit may diminish relative to developing another constituent capability. The next worthwhile challenge is not necessarily a larger operand.
+
+| Frontier / lever | Example | Capability it could develop |
+|---|---|---|
+| Repertoire breadth | 13–20 × 1–12, then 21–30 × 1–12 | More directly retrievable products |
+| Compositional arity | 7 × 13 × 4 | Choosing grouping and retaining intermediate results |
+| Working-memory retention | Briefly show 17 × 8; hide it before the response | Maintaining operands or results without external support |
+| Sequential depth | Start at 17; ×3, +9, ×2, −7 | Updating a running computation |
+| Independent state width | A = 13, B = 17; A ×= 4, B += 9, A −= 7, B ×= 3; report A and B | Maintaining and updating two independent mental registers |
+| Strategy flexibility | Complete a partially erased product or find a missing factor | Choosing between retrieval, estimation, forward computation and inverse inference |
+
+These are distinct dimensions even though particular exercises recruit several at once. Three-factor multiplication, for example, can expose both the availability of multiplication facts and the ability to regroup a calculation economically. Dual-register exercises add state-management demands that a larger multiplication table alone does not directly exercise. Better performance on these tasks would not, by itself, establish a domain-general increase in working-memory capacity.
+
+A useful training policy is to shift the frontier when another lever promises greater downstream utility, not when the current repertoire reaches arbitrary perfection. If arithmetic retrieval is already cheap but running computations fail because intermediate values are lost, improving state management may be more valuable than adding another hundred facts. Conversely, if the arithmetic inside a register exercise consumes nearly all available attention, returning to a restricted arithmetic repertoire may be the economical intervention.
+
+This is analogous to optimizing an architecture against its actual workload: improving instruction latency, expanding instruction coverage, increasing usable register capacity, and improving scheduling solve different bottlenecks. They can also reinforce one another. The objective is to develop a balanced, composable field of competence rather than maximize a single benchmark.
+
+A lightweight investigation: periodically revisit a fixed set of base-ISA problems and fresh matched compositions after training a different frontier. Compare accuracy and latency, including delayed revisits and first responses where observable. Contrast broader multiplication practice with chain or register practice on their respective transfer tasks. Treat subjective ease as useful evidence to record separately from measured speed. The purpose is to discover which lever is worth pushing next, not to turn every enjoyable practice session into a controlled experiment.
+
 ### Does the instruction extension actually pay off?
 
 A useful experiment is to compare performance on fresh three-digit-by-one-digit products before and after practicing the restricted table. Use matched but untrained problems whose efficient decomposition can exploit the new facts (e.g., 173 × 8 before and 178 × 7 afterward), alongside comparable problems that do not benefit as directly. Examine accuracy, response latency, and reported intermediate-value burden. Also note whether the player spontaneously uses the new decomposition: adding an instruction does not guarantee that the cognitive equivalent of a compiler will select it.
