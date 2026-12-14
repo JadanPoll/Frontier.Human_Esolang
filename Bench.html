@@ -137,6 +137,27 @@
     header {
       font-weight: 600;
     }
+    #adjust {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      margin: 4px 0;
+      color: #536969;
+      font-size: 13px;
+    }
+    #adjust span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #adjust button {
+      padding: 4px 8px;
+      min-width: 32px;
+      min-height: 36px;
+      background: transparent;
+      font-size: 17px;
+    }
     #clock {
       color: #006651;
     }
@@ -1140,6 +1161,21 @@
                   <option value="750">750 ms</option>
                   <option value="400">400 ms</option>
                 </select></label
+              ><label
+                >Chain &amp; Registers step<select id="stepMs">
+                  <option value="3000">3 s</option>
+                  <option value="1500" selected>1.5 s</option>
+                  <option value="750">750 ms</option>
+                  <option value="400">400 ms</option>
+                </select></label
+              >
+              <label
+                >Operand size<select id="width">
+                  <option value="0">Use drill settings</option>
+                  <option value="1">1 digit</option>
+                  <option value="2">2 digits</option>
+                  <option value="3">3 digits</option>
+                </select></label
               ><label id="lagRow"
                 >Recall lag<select id="lag">
                   <option value="0" selected>None</option>
@@ -1182,6 +1218,23 @@
         <span id="clock"></span><button id="finish">End round</button
         ><span id="score"></span>
       </header>
+      <div id="adjust">
+        <span
+          ><button type="button" id="slower" aria-label="Slower">−</button
+          ><output id="paceLabel"></output
+          ><button type="button" id="faster" aria-label="Faster">
+            +
+          </button></span
+        >
+        <span id="sizeControls"
+          ><button type="button" id="smaller" aria-label="Smaller operands">
+            −</button
+          ><output id="sizeLabel"></output
+          ><button type="button" id="larger" aria-label="Larger operands">
+            +
+          </button></span
+        >
+      </div>
       <div id="stage">
         <small id="kind"></small>
         <div id="beats" aria-hidden="true"></div>
@@ -1196,7 +1249,7 @@
           autocorrect="off"
           spellcheck="false"
           enterkeyhint="go"
-        /><button id="submit" aria-label="Submit" class="primary">↵</button
+        /><button id="submit" hidden aria-label="Submit">↵</button
         ><button type="button" id="skip">Skip</button>
       </form>
       <div id="pad" role="group" aria-label="Number pad" hidden></div>
@@ -1241,7 +1294,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.6.0";
+      version = "0.7.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -1275,7 +1328,7 @@
       byteSet: ["mos"],
     };
     const ranges = ["a0", "a1", "a2", "a3", "m0", "m1", "m2", "m3"];
-    const controls = ["duration", "flash", "lag", ...ranges];
+    const controls = ["duration", "flash", "stepMs", "width", "lag", ...ranges];
     const checked = () =>
       choices.filter((id) => $(id).checked).map((id) => $(id).value);
     // Preserve old single selections, then shuffle each active set independently.
@@ -1393,6 +1446,9 @@
           continue;
         }
         let v = config[id];
+        if (id === "stepMs")
+          v = config.stepMs || (+config.flash ? config.flash : "1500");
+        if (id === "width") v = config.width || "0";
         if (old && id === "lag" && config.mode !== "Recall") v = "0";
 
         if ([...el.options].some((o) => o.value === String(v))) el.value = v;
@@ -1421,7 +1477,7 @@
       puzzles: ["Puzzles", "?", ["op", "make"]],
       code: ["Assembly", "<>", ["rv", "intel", "mos"]],
       hex: ["Hex", "0x", ["hexMode"]],
-      timing: ["Flash & recall", "◷", []],
+      timing: ["Round settings", "◷", []],
       past: ["History", "≡", []],
     };
     function showFamily(key) {
@@ -1468,6 +1524,7 @@
         ...modes.filter((m) => !cashModes.includes(m)),
         cashCount ? "Money (" + cashCount + ")" : "",
         flash ? "Flash " + $("flash").selectedOptions[0].textContent : "",
+        +$("width").value ? $("width").selectedOptions[0].textContent : "",
         lag
           ? lag === 3
             ? "Recall 1 or 2 back"
@@ -1498,7 +1555,7 @@
         examples.join("   ·   ");
       $("sequenceHelp").textContent =
         "Each step disappears after " +
-        (flash ? $("flash").selectedOptions[0].textContent : "1.5 s") +
+        $("stepMs").selectedOptions[0].textContent +
         ". Answer after the last step.";
       $("recallHelp").textContent = modes.length
         ? "Reuse the answer " +
@@ -1630,10 +1687,10 @@
           (divide ? " · inverse" : ""),
       );
     }
-    function money(kind) {
+    function money(kind, operand) {
       const u = ["", "K", "M", "B"],
         k = rand(1, 3),
-        a = rand(11, 98),
+        a = operand(11, 98),
         rate = pick([2, 3, 5, 8, 12, 15, 20, 25]);
       const p = a * rate;
       switch (kind) {
@@ -1754,9 +1811,9 @@
       }
       return { A, X, C, Z, cycles };
     }
-    function assembly(l) {
-      const b = rand(1, 20),
-        iterations = l === 3 ? rand(2, 6) : 1;
+    function assembly(l, operand) {
+      const iterations = l === 3 ? rand(2, 6) : 1,
+        b = operand(1, 20, Math.floor(255 / iterations));
       // Sample both sides of the last addition's carry boundary.
       const boundary = 256 - iterations * b;
       const a =
@@ -1813,12 +1870,12 @@
         },
       );
     }
-    function sequence(l, registers, operations) {
+    function sequence(l, registers, operations, operand, width) {
       const names = registers ? "ABC".slice(0, l === 3 ? 3 : 2) : "A";
       const data = {},
         steps = [];
       for (const n of names) {
-        data[n] = rand(l + 2, l * 12);
+        data[n] = operand(l + 2, l * 12, 999, l + 2);
         steps.push(n + " = " + data[n]);
       }
       // Touch every displayed register before repeating one. Reserve one unit
@@ -1829,12 +1886,11 @@
           ? remaining.splice(rand(0, remaining.length - 1), 1)[0]
           : pick(names);
         const sign = pick(operations);
-        const v =
-          sign === "×"
-            ? 2
-            : sign === "−"
-              ? rand(1, Math.min(9, data[n] - (l - i)))
-              : rand(1, 9);
+        const limit = width ? 10 ** width - 1 : 9;
+        const maxUpdate =
+          sign === "−" ? Math.min(limit, data[n] - (l - i)) : limit;
+        const minUpdate = width ? Math.min(maxUpdate, 10 ** (width - 1)) : 1;
+        const v = sign === "×" ? 2 : rand(minUpdate, maxUpdate);
         data[n] =
           sign === "+" ? data[n] + v : sign === "×" ? data[n] * v : data[n] - v;
         steps.push(n + " ← " + n + " " + sign + " " + v);
@@ -1959,14 +2015,14 @@
     }
     // Generated, bounded register-only programs. Operands are 32-bit unsigned
     // words. A branch inspects a register on RV32I and the last ZF on x86.
-    function wordTrace(level, isa) {
+    function wordTrace(level, isa, operand) {
       const rv = isa === "RISC-V",
         a = rv ? "t0" : "eax",
         b = rv ? "t1" : "ecx",
         c = rv ? "t2" : "edx";
       const imm = rand(1, 15),
         mask = rand(1, 31),
-        seed = rand(1, 31);
+        seed = operand(1, 31);
       const init = (r, n) => (rv ? ["addi", r, "zero", n] : ["mov", r, n]);
       const code = [init(a, seed)];
       let target = a;
@@ -2081,15 +2137,34 @@
         tuning[key].some((id) => $(id).value === mode),
       );
       const l = key ? Number(draw(key, cfg[key])) : 2;
+      let defaultDigits = 0,
+        defaultRange = "";
+      function operand(low, high, cap = 99999, minimum = 1) {
+        defaultDigits = String(high).length;
+        defaultRange = low === high ? String(low) : low + "–" + high;
+        const width = Math.min(Number(cfg.width), mode === "6502" ? 2 : 3);
+        if (!width) return rand(low, high);
+        // Respect instruction bounds and the subtraction reserve in sequences.
+        const upper = Math.min(10 ** width - 1, cap);
+        return rand(
+          Math.min(upper, Math.max(minimum, 10 ** (width - 1))),
+          upper,
+        );
+      }
       if (cashModes.includes(mode))
-        return { ...money(cashModes.indexOf(mode)), mode };
+        return {
+          ...money(cashModes.indexOf(mode), operand),
+          mode,
+          defaultDigits,
+          defaultRange,
+        };
       const lag = activeLag;
       let t;
       switch (mode) {
         case "Add":
         case "Subtract": {
           const sub = mode === "Subtract",
-            a = rand(+cfg.a0, +cfg.a1),
+            a = operand(+cfg.a0, +cfg.a1),
             b = rand(+cfg.a2, +cfg.a3),
             x = sub ? a + b : a,
             y = b,
@@ -2112,14 +2187,14 @@
         case "Multiply":
         case "Divide":
           t = product(
-            rand(+cfg.m0, +cfg.m1),
+            operand(+cfg.m0, +cfg.m1),
             rand(+cfg.m2, +cfg.m3),
             mode === "Divide",
           );
           break;
 
         case "Hex": {
-          const n = rand(1, [0, 15, 255, 4095][l]);
+          const n = operand(1, [0, 15, 255, 4095][l]);
           t =
             draw("direction", cfg.direction) === "1"
               ? item("$" + hex(n), n, l + 1, "Base 16 to 10", {
@@ -2133,17 +2208,21 @@
         }
         case "RISC-V":
         case "x86":
-          t = wordTrace(l, mode);
+          t = wordTrace(l, mode, operand);
           break;
         case "6502":
-          t = assembly(l);
+          t = assembly(l, operand);
           break;
         case "Registers":
         case "Chain":
-          t = sequence(l, mode === "Registers", cfg.ops);
+          t = sequence(l, mode === "Registers", cfg.ops, operand, +cfg.width);
           break;
         case "Recall": {
-          const v = rand(2, 9 * l);
+          const v =
+            memory.length < lag ||
+            !["expr", "op"].includes(memory.at(-lag)?.type)
+              ? operand(2, 9 * l)
+              : 0;
           if (memory.length < lag) {
             const seed = rand(1, 29);
             t = item(v + " + " + seed, v + seed, 2, "Seed answer");
@@ -2196,7 +2275,7 @@
           break;
         }
         case "Missing operator": {
-          const x = rand(3, 10 ** l),
+          const x = operand(3, 10 ** l),
             y = rand(2, 9),
             o = draw("missing", cfg.missing);
           const left = o === "÷" ? x * y : x,
@@ -2216,7 +2295,13 @@
         default:
           throw Error(mode);
       }
-      return { ...t, mode, variant: key ? l : undefined };
+      return {
+        ...t,
+        mode,
+        defaultDigits,
+        defaultRange,
+        variant: key ? l : undefined,
+      };
     }
     // Compare decimal strings at a common scale without floating-point rounding.
     function scaledDecimal(text, unit) {
@@ -2262,25 +2347,11 @@
       window.scrollTo(0, 0);
     }
     const input = $("answer");
-    const speedModes = new Set([
-      "Add",
-      "Subtract",
-      "Multiply",
-      "Divide",
-      ...cashModes,
-    ]);
-    function autoAdvance(question) {
-      return (
-        speedModes.has(question.mode) ||
-        question.unit !== undefined ||
-        question.type === "expr"
-      );
-    }
     let pendingUnit, pendingQuestion;
-    function acceptArithmetic(event) {
+    function acceptAnswer(event) {
       clearTimeout(pendingUnit);
       pendingQuestion = null;
-      if (!running || !ready || event.isComposing || !autoAdvance(q)) return;
+      if (!running || !ready || event.isComposing) return;
       if (!valid(q, input.value)) return;
       // A bare coefficient may still grow into another equivalent unit.
       if (
@@ -2303,8 +2374,8 @@
     input.addEventListener("beforeinput", (e) => {
       if (!ready) e.preventDefault();
     });
-    input.addEventListener("input", acceptArithmetic);
-    input.addEventListener("compositionend", acceptArithmetic);
+    input.addEventListener("input", acceptAnswer);
+    input.addEventListener("compositionend", acceptAnswer);
     // Keep the digit buttons mounted between questions, including rapid double taps.
     const touch =
       navigator.maxTouchPoints > 0 ||
@@ -2326,7 +2397,7 @@
       input.setRangeText(key, start, end, "end");
       input.focus({ preventScroll: true });
       // setRangeText does not fire input. Use the same scoring path as typing.
-      acceptArithmetic({ type: "keypad" });
+      acceptAnswer({ type: "keypad" });
     }
     for (const key of [..."123456789", "Clear", ".", "0", "⌫"]) {
       const button = document.createElement("button");
@@ -2339,6 +2410,52 @@
       pad.append(button);
     }
     const decimal = pad.querySelector('[data-key="."]');
+    // Round controls modify future stimuli. A displayed question keeps its answer.
+    function paceControl() {
+      return $(q.steps ? "stepMs" : "flash");
+    }
+    function showAdjustments() {
+      const pace = paceControl();
+      $("slower").disabled = pace.selectedIndex === 0;
+      $("faster").disabled = pace.selectedIndex === pace.options.length - 1;
+      $("paceLabel").textContent =
+        (q.steps ? "Step " : "Show ") +
+        (pace.value === "0"
+          ? "until answer"
+          : pace.selectedOptions[0].textContent);
+      $("sizeControls").hidden = !q.defaultDigits;
+      const maximum = q.mode === "6502" ? 2 : 3;
+      const width = Math.min(Number($("width").value), maximum);
+      $("sizeLabel").textContent = width
+        ? width + (width === 1 ? " digit" : " digits")
+        : "Size " + q.defaultRange;
+      $("smaller").disabled = (width || q.defaultDigits) <= 1;
+      $("larger").disabled = (width || q.defaultDigits) >= maximum;
+    }
+    function changeSetting(el, value) {
+      if (!running) return;
+      el.value = String(value);
+      current.config[el.id] = el.value;
+      persist("prefs", current.config);
+      showAdjustments();
+      input.focus({ preventScroll: true });
+    }
+    function changePace(delta) {
+      const el = paceControl(),
+        option = el.options[el.selectedIndex + delta];
+      if (option) changeSetting(el, option.value);
+    }
+    function changeWidth(delta) {
+      const width = Math.min(
+        Number($("width").value) || q.defaultDigits,
+        q.mode === "6502" ? 2 : 5,
+      );
+      changeSetting($("width"), Math.max(1, Math.min(3, width + delta)));
+    }
+    $("slower").onclick = () => changePace(-1);
+    $("faster").onclick = () => changePace(1);
+    $("smaller").onclick = () => changeWidth(-1);
+    $("larger").onclick = () => changeWidth(1);
     function next() {
       clearTimeout(pendingUnit);
       pendingQuestion = null;
@@ -2352,6 +2469,9 @@
         mode = bag.splice(rand(0, bag.length - 1), 1)[0];
       }
       q = generate(mode, current.config);
+      q.width = current.config.width;
+      q.exposureMs = Number(q.steps ? current.config.stepMs : flash);
+      showAdjustments();
       ready = false;
       started = performance.now();
       $("play").classList.toggle("operators", q.type === "op");
@@ -2374,9 +2494,7 @@
           : q.type === "expr"
             ? "Expression"
             : "Answer";
-      $("submit").hidden = autoAdvance(q);
       $("submit").disabled = !!q.steps;
-      $("submit").tabIndex = q.type === "op" ? -1 : 0;
       input.tabIndex = q.type === "op" ? -1 : 0;
       $("question").className = ["6502", "RISC-V", "x86"].includes(q.mode)
         ? "code"
@@ -2420,7 +2538,7 @@
             if (!input.value.trim()) return;
             input.value = input.value.trim().replace(/[kmb%]$/i, "") + key;
             input.focus();
-            acceptArithmetic({ type: "suffix" });
+            acceptAnswer({ type: "suffix" });
             return;
           }
           editAnswer(key);
@@ -2459,11 +2577,13 @@
           question.textContent = q.steps[i];
           question.className = "arrive";
           dots[i].className = "active";
+          const stepDuration = Number(current.config.stepMs);
+          (q.stepDurationsMs ??= []).push(stepDuration);
           reveal = setTimeout(() => {
             question.className = "gap";
             dots[i++].className = "seen";
             reveal = setTimeout(step, 100);
-          }, +flash || 1500);
+          }, stepDuration);
         };
         step();
       } else {
@@ -2725,8 +2845,7 @@
     };
     $("form").onsubmit = (e) => {
       e.preventDefault();
-      if (running && autoAdvance(q)) return acceptArithmetic(e);
-      submit(false);
+      acceptAnswer(e);
     };
     $("skip").onclick = () => submit(true);
     $("finish").onclick = () => {
