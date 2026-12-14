@@ -16,7 +16,7 @@ On touchscreens the number pad opens with the round. Use ⌫ to correct a digit.
 
 ### Mixing exercises
 
-Tap multiple options within a drill to mix them. Keep at least one option in each active group. Each selected range or snippet family appears once per shuffle. RISC-V and x86 have independent settings. Hex can run in both directions. Missing operator lets you choose the signs to practice.
+Tap multiple options within a drill to mix them. Keep at least one option in each active group. Each selected range or snippet family appears once per shuffle. RISC-V and x86 have independent settings. Hex can run in both directions. Missing operator shows the full result for small facts. Larger cards show only the last digit or last two digits. For example, `84 ? 7 → …2` asks which result ends in 2. Each of the four signs produces a different visible ending, and division is exact.
 
 **Chain** tracks one value. **Registers** tracks two or three. Choose the sequence lengths and the allowed updates (add, subtract, double). Each update is drawn independently, so repeats count twice. A moving marker and a 100 ms gap separate steps, even identical ones. Every register gets an update. After the last step, answer for the named register or pair.
 

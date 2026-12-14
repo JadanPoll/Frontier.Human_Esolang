@@ -1083,10 +1083,10 @@
                 >
               </div>
               <label id="opSetRow"
-                >Operands<select id="opSet">
-                  <option value="1">3–10 with 2–9</option>
-                  <option value="2" selected>3–100 with 2–9</option>
-                  <option value="3">3–1000 with 2–9</option>
+                >Clue<select id="opSet">
+                  <option value="1">Small · full result</option>
+                  <option value="2" selected>Up to 100 · last digit</option>
+                  <option value="3">Up to 1000 · last two digits</option>
                 </select></label
               ><label id="missingRow"
                 >Missing signs<select id="missing">
@@ -1302,7 +1302,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.8.0";
+      version = "0.8.1";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -2203,6 +2203,71 @@
       );
     }
 
+    function operationResults(left, right) {
+      return {
+        "+": left + right,
+        "−": left - right,
+        "×": left * right,
+        "÷": left / right,
+      };
+    }
+
+    // Larger cards hide magnitude. All four operations remain legal, and
+    // each must yield a different visible ending, even in a filtered mix.
+    const endingCards = new Map();
+    function missingOperator(level, sign) {
+      let left, right;
+      const places = level - 1,
+        modulus = 10 ** places;
+      if (level === 1) {
+        const candidates = [];
+        for (let x = 3; x <= 10; x++)
+          for (let y = 2; y <= 9; y++) {
+            const a = sign === "÷" ? x * y : x,
+              results = operationResults(a, y);
+            if (
+              Object.values(results).filter((n) => n === results[sign])
+                .length === 1
+            )
+              candidates.push([a, y]);
+          }
+        [left, right] = pick(candidates);
+      } else {
+        if (!endingCards.has(level)) {
+          const cards = [];
+          for (let y = 2; y <= 9; y++) {
+            for (let a = y * Math.ceil(modulus / y); a <= 10 ** level; a += y) {
+              const endings = Object.values(operationResults(a, y)).map(
+                (n) => n % modulus,
+              );
+              if (new Set(endings).size === 4) cards.push([a, y]);
+            }
+          }
+          endingCards.set(level, cards);
+        }
+        [left, right] = pick(endingCards.get(level));
+      }
+      const result = operationResults(left, right)[sign];
+      const clue = places
+        ? "…" + String(result % modulus).padStart(places, "0")
+        : String(result);
+      const calculation = left + " " + sign + " " + right + " = " + result;
+      return item(
+        left + " ? " + right + (places ? " → " : " = ") + clue,
+        sign,
+        level + 1,
+        calculation,
+        {
+          type: "op",
+          ask:
+            places === 1
+              ? "Match the last digit"
+              : places === 2
+                ? "Match the last two digits"
+                : "Choose the missing operator",
+        },
+      );
+    }
     function generate(mode, cfg) {
       const key = Object.keys(tuning).find((key) =>
         tuning[key].some((id) => $(id).value === mode),
@@ -2345,21 +2410,9 @@
           }
           break;
         }
-        case "Missing operator": {
-          const x = rand(3, 10 ** l),
-            y = rand(2, 9),
-            o = draw("missing", cfg.missing);
-          const left = o === "÷" ? x * y : x,
-            result = { "+": x + y, "−": x - y, "×": x * y, "÷": x }[o];
-          t = item(
-            left + " ? " + y + " = " + result,
-            o,
-            l + 1,
-            "Find the operator",
-            { type: "op" },
-          );
+        case "Missing operator":
+          t = missingOperator(l, draw("missing", cfg.missing));
           break;
-        }
         case "Make 24":
           t = make24(l);
           break;
