@@ -6,7 +6,7 @@
 
 The tables are a menu of prompts. **Play** names an existing mode. **Idea** marks a variation to try manually or implement later. Examples illustrate a family, and the generator may use different numbers. Moving right changes one demand where possible. Which direction feels harder is open.
 
-[Numbers](#numbers) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
+[Numbers](#numbers) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
 
 ## Numbers
 
@@ -105,6 +105,95 @@ The tables are a menu of prompts. **Play** names an existing mode. **Idea** mark
 | Synthesis | Map 7 to 43 with +1 and ×2 | Find a shortest sequence or establish impossibility | Idea |
 | Debugging | Find the first wrong line of a calculation | Repair it with one changed digit | Idea |
 | Counterexample | Does rounding commute with addition? | Give a counterexample using tenths only | Idea |
+
+## Boolean synthesis and Make 24
+
+**Idea.** Make 24 gives you four operands, a target, and a small set of operations. You supply the missing expression. Boolean synthesis preserves that search: you choose intermediate results and compose them to meet a specification. SAT gives you a formula and asks which input assignment makes it true. Both make good puzzles, and the player supplies a different part of the computation in each.
+
+### Make 0x18
+
+Use the bytes `F0`, `33`, `AA`, and `6C` exactly once to make `18` (hexadecimal for 24). Allow bitwise AND, OR, XOR, eight-bit complement, and parentheses. A mask can preserve the bits you want while an XOR can cancel a bit shared by two intermediate values.
+
+<details><summary>One solution</summary>
+
+| Subexpression | Byte |
+|---|---|
+| `F0 & 33` | `30` |
+| `AA & 6C` | `28` |
+| `(F0 & 33) ^ (AA & 6C)` | `18` |
+
+</details>
+
+Each bit position can also stand for one row of a truth table. With three inputs, one byte holds all eight rows. Bitwise operations then compose functions on all input combinations at once. This gives the byte puzzle a direct path to circuit synthesis.
+
+### Which part of the computation is missing?
+
+| Exercise | Given | Supply |
+|---|---|---|
+| Execution | Inputs and operation | Output or final state |
+| Inversion / SAT | Operation and required output | An input that produces it |
+| Synthesis | Available parts and target behavior | An expression or circuit |
+| Verification | Inputs, operation and claimed result | Whether the claim holds |
+| Optimization | A working implementation and cost model | A cheaper equivalent implementation |
+| Counterexample search | Two implementations | An input on which they disagree |
+
+| Proposed game | Given | Player's objective |
+|---|---|---|
+| Bitwise 24 | Four bytes and a target byte | Build an expression using each byte once |
+| SAT / MaxSAT | A formula in clauses | Satisfy every clause, or maximize the number satisfied |
+| SOP / POS | A truth table | Construct a sum of products from the 1-rows, or a product of sums from the 0-rows |
+| Karnaugh map | Minterms and optional don't-cares | Cover the required cells with as few groups as possible, then minimize literals |
+| Logic golf | A function, gate library and cost rule | Lower the implementation cost |
+| NAND-only / MUX synthesis | Target function and permitted components | Realize it with NAND gates or multiplexers |
+| Missing gate / reverse ALU | Partial circuit or ALU input/output examples | Find a compatible operation, then choose another input to distinguish alternatives |
+| Equivalence / counterexample | Two expressions | Decide whether they agree on every input, or exhibit a disagreement |
+| Inverse execution | Program and final registers | Recover a compatible initial state |
+| LUT programming / decoding | A function or its INIT bits | Encode the function or recover an equivalent expression |
+| FSM tracing / inference | Transition rules and an input stream, or observed traces | Predict the final state, or construct a machine consistent with the observations |
+
+### Decode a LUT3
+
+Given `INIT = 8'hCA`, what is `F(A,B,C)`? Use address `4A + 2B + C`, with bit 0 holding the output for `000`.
+
+<details><summary>Read the two halves as functions</summary>
+
+For addresses `000, 001, 010, 011`, the outputs are `0, 1, 0, 1`: they follow C. For `100, 101, 110, 111`, the outputs are `0, 0, 1, 1`: they follow B. A selects which half to read, so `assign F = A ? B : C;`.
+
+</details>
+
+| INIT | Function under this address convention |
+|---|---|
+| `AA`, `CC`, `F0` | C, B, A respectively |
+| `80`, `FE` | Three-input AND, three-input OR respectively |
+| `96` | Three-input XOR |
+| `E8` | Majority, also the carry output of a full adder |
+| `CA` | Multiplexer with A as select |
+
+### Bitwise Registers
+
+Flash one line at a time. Use unsigned eight-bit registers and a logical right shift. What is the final value of A?
+
+```text
+A = 0x3C
+B = 0xA5
+A ^= B
+B &= 0x0F
+A >>= 2
+A |= B
+```
+
+<details><summary>Follow the state</summary>
+
+A becomes `99` after XOR. B becomes `05` after masking. Shifting A gives `26`. The final OR gives **`27`**. All values are hexadecimal.
+
+</details>
+
+| Existing game | Mechanism to borrow |
+|---|---|
+| [Circuitle](https://apps.charliekrug.com/circuitle/) | Match all eight rows of a truth table, then compare gate count against par |
+| [Beat the Synthesizer](https://libfpga.com/golf/) | Score a Verilog expression using Yosys |
+| [SAT-Your-Day](https://satlive.org/2019/10/29/SAT-Your-Day.html) | Represent assignments and satisfied clauses visually |
+| [Logic Quest](https://sqgate.online/puzzle/) | Limit the gates available to implement a target function |
 
 ## Beyond numbers
 
