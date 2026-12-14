@@ -6,7 +6,7 @@
 
 The tables are a menu of prompts. **Play** names an existing mode. **Idea** marks a variation to try manually or implement later. Examples illustrate a family, and the generator may use different numbers. Moving right changes one demand where possible. Which direction feels harder is open.
 
-[Numbers](#numbers) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
+[Numbers](#numbers) · [Partial answers](#partial-answers-and-missing-information) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
 
 ## Numbers
 
@@ -28,6 +28,21 @@ The tables are a menu of prompts. **Play** names an existing mode. **Idea** mark
 | Estimate | Nearest thousand to 398 × 47 | Decide whether it exceeds 18,700 | Idea |
 | Repair | Is 17 × 8 = 134? | Give the signed correction | Idea |
 | Reuse | 23 × 17 followed by 24 × 17 | Insert an unrelated sum between them | Idea |
+
+## Partial answers and missing information
+
+**Idea.** Show a large calculation and ask for one property of the result. The operands can exceed the player's comfortable range for full mental multiplication while the requested property still admits a short, exact argument. A related variation reveals part of the result and asks the player to recover an operand or operation. The larger Missing Operator cards already use this second form.
+
+| Keep the calculation fixed | What can the player ignore? | A sufficient calculation |
+|---|---|---|
+| Last two digits of `4998 × 2003`? | Every operand digit above the tens place | `98 × 03 ≡ −2 × 3 ≡ 94 (mod 100)` |
+| Above or below ten million? | The exact product once the sign of the correction is known | Relative to `5000 × 2000`, gaining `3 × 5000` more than covers losing `2 × 2003`. Above. |
+| Exactly how far above ten million? | The base product, once the corrections are isolated | `15,000 − 4,006 = 10,994` |
+| What digit belongs in the hundreds place? | All operand digits above hundreds, but carries from the right still matter | Modulo 1000, `998 × 003 ≡ −6 ≡ 994`. The hundreds digit is 9. |
+
+**Vary the cue independently of the question.** For the same ten-million threshold, `4992 × 2003` falls short by 1,024 and `4993 × 2003` clears it by 979. Both look like `5000 × 2000`. Their opposite answers distinguish a rough anchor from the ability to correct it. For a last-two-digits question, swapping only the leading digits should preserve the answer. Swapping the suffix `98` for `47` preserves the modular method while changing which fact or shortcut comes to mind.
+
+**Design check.** Before assigning points, find the cheapest reliable way to answer the question on the displayed card. Asking for one middle digit can require several columns of carry propagation. A one-digit response can therefore demand more work than a magnitude judgment about the entire product. In a play note, record the cue the player actually noticed before revealing a suggested route. Leave room for another player to use a different route.
 
 ## Money and scale
 
