@@ -6,7 +6,7 @@
 
 The tables are a menu of prompts. **Play** names an existing mode. **Idea** marks a variation to try manually or implement later. Examples illustrate a family, and the generator may use different numbers. Moving right changes one demand where possible. Which direction feels harder is open.
 
-[Numbers](#numbers) · [Partial answers](#partial-answers-and-missing-information) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
+[Numbers](#numbers) · [Missing digits](#complete-the-missing-digits) · [Money](#money-and-scale) · [Recall](#recall-and-interruption) · [Code](#mental-execution) · [Construction](#construction-and-search) · [Boolean synthesis](#boolean-synthesis-and-make-24) · [Beyond numbers](#beyond-numbers) · [Controls](#controls-for-any-family)
 
 ## Numbers
 
@@ -29,20 +29,21 @@ The tables are a menu of prompts. **Play** names an existing mode. **Idea** mark
 | Repair | Is 17 × 8 = 134? | Give the signed correction | Idea |
 | Reuse | 23 × 17 followed by 24 × 17 | Insert an unrelated sum between them | Idea |
 
-## Partial answers and missing information
+## Complete the missing digits
 
-**Idea.** Show a large calculation and ask for one property of the result. The operands can exceed the player's comfortable range for full mental multiplication while the requested property still admits a short, exact argument. A related variation reveals part of the result and asks the player to recover an operand or operation. The larger Missing Operator cards already use this second form.
+**Idea.** Start with a true equation and hide one or more digits. The player sees the partially filled equation and enters the missing digits to make it true. Each box holds one decimal digit. Boxes can appear in an operand, in the result, or on both sides.
 
-| Keep the calculation fixed | What can the player ignore? | A sufficient calculation |
+| What the player sees | Digits to enter, left to right | One available heuristic cue |
 |---|---|---|
-| Last two digits of `4998 × 2003`? | Every operand digit above the tens place | `98 × 03 ≡ −2 × 3 ≡ 94 (mod 100)` |
-| Above or below ten million? | The exact product once the sign of the correction is known | Relative to `5000 × 2000`, gaining `3 × 5000` more than covers losing `2 × 2003`. Above. |
-| Exactly how far above ten million? | The base product, once the corrections are isolated | `15,000 − 4,006 = 10,994` |
-| What digit belongs in the hundreds place? | All operand digits above hundreds, but carries from the right still matter | Modulo 1000, `998 × 003 ≡ −6 ≡ 994`. The hundreds digit is 9. |
+| `4,998 × 2,003 = 10,010,9□□` | `94` | The visible places narrow the work to the last two columns. The suffixes 98 and 03 multiply to 294. |
+| `4,9□8 × 2,003 = 9,970,□34` | `7, 9` | Work backward from the visible 3 in the tens column to recover the factor digit, then use its carry to fill the product digit. |
+| `9,99□ × 10,00□ = 99,999,984` | `6, 4` | The product is 16 below 10,000 squared. Try factors four below and four above 10,000. |
 
-**Vary the cue independently of the question.** For the same ten-million threshold, `4992 × 2003` falls short by 1,024 and `4993 × 2003` clears it by 979. Both look like `5000 × 2000`. Their opposite answers distinguish a rough anchor from the ability to correct it. For a last-two-digits question, swapping only the leading digits should preserve the answer. Swapping the suffix `98` for `47` preserves the modular method while changing which fact or shortcut comes to mind.
+**Worked card.** For the middle card, the last three product digits depend only on multiplying the factor's last three digits by 3. The units give `8 × 3 = 24`, carrying 2. The tens calculation `3 × □ + 2` must end in the visible 3. Only 7 works, giving 23 and another carry of 2. The hundreds calculation is then `3 × 9 + 2 = 29`, so the second blank is 9.
 
-**Design check.** Before assigning points, find the cheapest reliable way to answer the question on the displayed card. Asking for one middle digit can require several columns of carry propagation. A one-digit response can therefore demand more work than a magnitude judgment about the entire product. In a play note, record the cue the player actually noticed before revealing a suggested route. Leave room for another player to use a different route.
+The mask determines which **heuristic cues** survive. Moving a blank from the product into a factor can turn forward calculation into backward inference. A visible neighboring digit can settle a carry, and a near-square can suggest a shortcut across the entire equation. To compare strategies, keep the equation fixed and move a blank. Record what the player noticed before revealing a worked route.
+
+**Generation rule.** Check all fillings against the entire visible equation, including place value and leading-digit restrictions. Hiding digits in a true equation guarantees at least one solution. It can leave several. For a card scored against one answer, keep only masks with a unique completion.
 
 ## Money and scale
 
