@@ -164,6 +164,7 @@
       text-align: center;
     }
     #submit {
+      flex: 0 0 48px;
       font-size: 22px;
     }
     #keys {
@@ -1010,7 +1011,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.4.0";
+      version = "0.4.1";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const choices = [
@@ -1891,6 +1892,13 @@
       window.scrollTo(0, 0);
     }
     const input = $("answer");
+    const speedModes = new Set(["Add", "Subtract", "Multiply", "Divide"]);
+    function acceptArithmetic(event) {
+      if (!running || !ready || event.isComposing || !speedModes.has(q.mode)) return;
+      if (valid(q, input.value)) submit(false);
+    }
+    input.addEventListener("input", acceptArithmetic);
+    input.addEventListener("compositionend", acceptArithmetic);
     function next() {
       $("finish").textContent = current.rows.length ? "End round" : "Settings";
       const { modes, lag, flash } = current.config;
@@ -1914,6 +1922,7 @@
           : q.type === "expr"
             ? "Expression"
             : "Answer";
+      $("submit").hidden = speedModes.has(q.mode);
       $("submit").disabled = !!q.steps;
       $("submit").tabIndex = q.type === "op" ? -1 : 0;
       input.tabIndex = q.type === "op" ? -1 : 0;
@@ -2225,6 +2234,7 @@
     };
     $("form").onsubmit = (e) => {
       e.preventDefault();
+      if (running && speedModes.has(q.mode)) return acceptArithmetic(e);
       submit(false);
     };
     $("skip").onclick = () => submit(true);

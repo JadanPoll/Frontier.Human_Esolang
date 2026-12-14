@@ -26,7 +26,7 @@ After the round, open **What did you notice?** to write freely. **Review answers
 
 <details><summary>Practice controls</summary>
 
-Enter submits once. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
+Add, Subtract, Multiply and Divide advance as soon as the answer matches. Keep typing or correct mistakes without a penalty. Skip moves on for zero points. Operator taps submit immediately. For other drills use Enter or ↵. A correct answer earns the displayed points. Misses and skips earn zero. Switching tabs ends the round. Edit both ranges directly. Subtraction reverses addition and division reverses multiplication. For example, fixing the factors to 17 and 8 gives 17 × 8 or 136 ÷ 8. The default factors are 12–20 × 2–12. The sidebar keeps each family’s controls together. History contains past rounds and the version link.
 
 Open **Flash & recall** to change exposure or reuse an earlier answer. Recall defaults to **None**. Choose one or two to insert a question about that earlier answer after each group of correct responses. A miss or skip resets the group. Clear the modes and choose a lag for continuous recall. **Show prompt** controls exposure independently. Registers and Chain present one step at a time.
 
