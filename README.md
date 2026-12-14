@@ -12,6 +12,8 @@ The userscript runs on ordinary HTTP and HTTPS pages where the manager grants ac
 
 If you installed the old Zetamac shortcut, replace it with the new script and enable site access. The bundled version follows manager updates. **Latest standalone** checks GitHub on launch using the [tree viewer’s approach](https://github.com/JadanPoll/Learning_Visualizations_Taxonomy/blob/main/RSM_Tree_Viewer.html). Bookmark the Play link above. A commit-specific URL stays pinned. A failed version check leaves a warning on the branch copy.
 
+On touchscreens the number pad opens with the round. Use ⌫ to correct a digit. Money adds a decimal key, and each drill shows its own extra keys below the digits. Physical keyboards still work.
+
 ### Mixing exercises
 
 Tap multiple options within a drill to mix them. Keep at least one option in each active group. Each selected range or snippet family appears once per shuffle. RISC-V and x86 have independent settings. Hex can run in both directions. Missing operator lets you choose the signs to practice.

@@ -167,6 +167,56 @@
       flex: 0 0 48px;
       font-size: 22px;
     }
+    main:has(#play.touch:not([hidden])) {
+      margin: 8px auto;
+    }
+    #play.touch #stage {
+      margin: 8px 0;
+    }
+    #play.touch #hint {
+      margin: 6px 0;
+    }
+    #play.touch #question {
+      margin: 6px 0;
+    }
+    #play.touch #form {
+      margin: 8px 0;
+    }
+    #play.touch #keys:not(:empty) {
+      margin-top: 6px;
+    }
+    #pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    #pad button,
+    #keys button {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #pad button {
+      height: clamp(46px, 8vh, 68px);
+      font: 500 25px system-ui;
+      padding: 0;
+    }
+    #pad button:active,
+    #keys button:active {
+      background: #d4eee5;
+    }
+    #pad button:last-child,
+    #pad button[data-key="Clear"],
+    #pad button[data-key="."] {
+      color: #006651;
+      background: #eaf4f0;
+    }
+    #pad button[data-key="Clear"] {
+      font-size: 17px;
+    }
+    #pad[aria-disabled="true"] {
+      opacity: 0.45;
+    }
     #keys {
       display: flex;
       gap: 5px;
@@ -1149,6 +1199,7 @@
         /><button id="submit" aria-label="Submit" class="primary">↵</button
         ><button type="button" id="skip">Skip</button>
       </form>
+      <div id="pad" role="group" aria-label="Number pad" hidden></div>
       <div id="keys"></div>
       <p id="hint" role="status"></p>
     </section>
@@ -1190,7 +1241,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.5.1";
+      version = "0.6.0";
     $("version").textContent =
       "v" + version + "   ·   " + (window.benchRevision || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -2254,6 +2305,40 @@
     });
     input.addEventListener("input", acceptArithmetic);
     input.addEventListener("compositionend", acceptArithmetic);
+    // Keep the digit buttons mounted between questions, including rapid double taps.
+    const touch =
+      navigator.maxTouchPoints > 0 ||
+      window.matchMedia("(any-pointer: coarse)").matches;
+    const pad = $("pad");
+    $("play").classList.toggle("touch", touch);
+    function editAnswer(key) {
+      if (!running || !ready) return;
+      let start = input.selectionStart,
+        end = input.selectionEnd;
+      if (key === "Clear") {
+        start = 0;
+        end = input.value.length;
+        key = "";
+      } else if (key === "⌫") {
+        if (start === end) start = Math.max(0, start - 1);
+        key = "";
+      }
+      input.setRangeText(key, start, end, "end");
+      input.focus({ preventScroll: true });
+      // setRangeText does not fire input. Use the same scoring path as typing.
+      acceptArithmetic({ type: "keypad" });
+    }
+    for (const key of [..."123456789", "Clear", ".", "0", "⌫"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.key = key;
+      button.textContent = key;
+      if (key === "⌫") button.setAttribute("aria-label", "Backspace");
+      button.onpointerdown = (e) => e.preventDefault();
+      button.onclick = () => editAnswer(key);
+      pad.append(button);
+    }
+    const decimal = pad.querySelector('[data-key="."]');
     function next() {
       clearTimeout(pendingUnit);
       pendingQuestion = null;
@@ -2300,11 +2385,15 @@
       input.value = "";
       input.readOnly = false;
       input.inputMode =
-        q.type === "expr" || q.type === "hex"
-          ? "text"
-          : q.type === "op"
-            ? "none"
+        touch || q.type === "op"
+          ? "none"
+          : q.type === "expr" || q.type === "hex"
+            ? "text"
             : "decimal";
+      pad.hidden = !touch || q.type === "op";
+      decimal.hidden = q.unit === undefined;
+      pad.querySelector('[data-key="Clear"]').hidden = !decimal.hidden;
+      pad.setAttribute("aria-disabled", String(!!q.steps));
       $("keys").replaceChildren();
       for (const key of q.unit !== undefined
         ? q.unit === "%"
@@ -2321,7 +2410,7 @@
         button.textContent = key;
         button.onpointerdown = (e) => e.preventDefault();
         button.onclick = () => {
-          if (!ready) return;
+          if (!running || !ready) return;
           if (q.type === "op") {
             input.value = key;
             submit(false);
@@ -2334,20 +2423,13 @@
             acceptArithmetic({ type: "suffix" });
             return;
           }
-          input.setRangeText(
-            key,
-            input.selectionStart,
-            input.selectionEnd,
-            "end",
-          );
-          input.focus();
-          // setRangeText does not fire input when the last tap is a closing parenthesis.
-          if (q.type === "expr") acceptArithmetic({ type: "keypad" });
+          editAnswer(key);
         };
         $("keys").append(button);
       }
       const enable = () => {
         ready = true;
+        pad.setAttribute("aria-disabled", "false");
         input.value = "";
         $("submit").disabled = false;
         if (q.steps) {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.5.1
+// @version      0.6.0
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -139,7 +139,7 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.5.1";
+    title.textContent = "Mental Bench · 0.6.0";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, close);
@@ -147,7 +147,7 @@
     // STATIC_LAYOUT
     const compact = document.createElement("style");
     compact.textContent =
-      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}main:has(#setup:not([hidden])){padding:0;margin:0}#setup{height:var(--available,430px);background:transparent}#setup aside{background:#edf4f1ab}#setup .brand{display:none}#bar{background:#ffffff91}#setup #familyTitle{font-size:19px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}select{width:60%}";
+      ":host{background:transparent}nav{display:flex;align-items:center;gap:6px;padding:6px 10px;font:13px system-ui;color:#425b57}nav button{padding:7px 12px;background:#e8f6ef;color:#065948;border:0}nav span{flex:1}main{margin:0 auto;padding:4px 0 16px}main:has(#setup:not([hidden])){padding:0;margin:0}#setup{height:var(--available,430px);background:transparent}#setup aside{background:#edf4f1ab}#setup .brand{display:none}#bar{background:#ffffff91}#setup #familyTitle{font-size:19px}#stage{margin:12px 0}h1{font-size:26px;margin:8px 0}#question{font-size:25px}#question.code{font-size:16px}#hint{margin:6px 0}#keys button{padding:9px 4px}#pad button{height:48px}select{width:60%}";
     app.append(compact);
     const size = () => {
       if (!dialog.open) return;
