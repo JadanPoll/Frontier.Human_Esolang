@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.7.0
+// @version      0.7.1
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -139,7 +139,7 @@
     const nav = doc.createElement("nav");
     const title = document.createElement("span");
     const close = document.createElement("button");
-    title.textContent = "Mental Bench · 0.7.0";
+    title.textContent = "Mental Bench · 0.7.1";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, close);
@@ -267,7 +267,7 @@
       pick = (a) => a[rand(0, a.length - 1)],
       digits = (n) => String(n).length;
     const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0"),
-      version = "0.7.0";
+      version = "0.7.1";
     $("version").textContent =
       "v" + version + "   ·   " + ("installed" || "direct copy");
     const cashIds = Array.from({ length: 7 }, (_, i) => "cash" + i);
@@ -490,6 +490,20 @@
           title + (n ? ", " + n + " selected" : ""),
         );
       }
+      // These drills sample an explicit range or a fixed deck in setup.
+      const fixedSize = [
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Divide",
+        "Hex",
+        "Missing operator",
+        "Make 24",
+      ];
+      const canAdjustSize =
+        lag > 0 || modes.some((mode) => !fixedSize.includes(mode));
+      $("width").disabled = !canAdjustSize;
+      $("width").closest("label").hidden = !canAdjustSize;
       const cashCount = cashIds.filter((id) => $(id).checked).length;
       $("allMoney").textContent =
         cashCount === cashIds.length ? "Deselect all" : "Select all";
@@ -497,7 +511,9 @@
         ...modes.filter((m) => !cashModes.includes(m)),
         cashCount ? "Money (" + cashCount + ")" : "",
         flash ? "Flash " + $("flash").selectedOptions[0].textContent : "",
-        +$("width").value ? $("width").selectedOptions[0].textContent : "",
+        canAdjustSize && +$("width").value
+          ? $("width").selectedOptions[0].textContent
+          : "",
         lag
           ? lag === 3
             ? "Recall 1 or 2 back"
@@ -1137,7 +1153,7 @@
         case "Add":
         case "Subtract": {
           const sub = mode === "Subtract",
-            a = operand(+cfg.a0, +cfg.a1),
+            a = rand(+cfg.a0, +cfg.a1),
             b = rand(+cfg.a2, +cfg.a3),
             x = sub ? a + b : a,
             y = b,
@@ -1160,14 +1176,14 @@
         case "Multiply":
         case "Divide":
           t = product(
-            operand(+cfg.m0, +cfg.m1),
+            rand(+cfg.m0, +cfg.m1),
             rand(+cfg.m2, +cfg.m3),
             mode === "Divide",
           );
           break;
 
         case "Hex": {
-          const n = operand(1, [0, 15, 255, 4095][l]);
+          const n = rand(1, [0, 15, 255, 4095][l]);
           t =
             draw("direction", cfg.direction) === "1"
               ? item("$" + hex(n), n, l + 1, "Base 16 to 10", {
@@ -1248,7 +1264,7 @@
           break;
         }
         case "Missing operator": {
-          const x = operand(3, 10 ** l),
+          const x = rand(3, 10 ** l),
             y = rand(2, 9),
             o = draw("missing", cfg.missing);
           const left = o === "÷" ? x * y : x,
@@ -1419,6 +1435,7 @@
       if (option) changeSetting(el, option.value);
     }
     function changeWidth(delta) {
+      if (!q.defaultDigits) return;
       const width = Math.min(
         Number($("width").value) || q.defaultDigits,
         q.mode === "6502" ? 2 : 5,
@@ -1442,7 +1459,7 @@
         mode = bag.splice(rand(0, bag.length - 1), 1)[0];
       }
       q = generate(mode, current.config);
-      q.width = current.config.width;
+      q.width = q.defaultDigits ? current.config.width : "0";
       q.exposureMs = Number(q.steps ? current.config.stepMs : flash);
       showAdjustments();
       ready = false;
