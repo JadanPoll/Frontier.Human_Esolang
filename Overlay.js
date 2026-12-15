@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mental Bench · Quick practice
 // @namespace    https://github.com/JadanPoll/Frontier.Human_Esolang
-// @version      0.9.0
+// @version      0.9.1
 // @description  Tap ∑ for a short mental drill without leaving the page.
 // @match        https://*/*
 // @match        http://*/*
@@ -24,7 +24,7 @@
   const host = document.createElement("div");
   host.id = "human-bench";
   host.style.cssText =
-    "all:initial!important;position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important";
+    "all:initial!important;position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;z-index:2147483647!important";
   const root = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = `
@@ -41,7 +41,23 @@
   dock.title = "Quick practice";
   dock.style.border = "0";
   root.append(style, dock);
-  document.body.append(host);
+  // Same non-modal browser top-layer launcher as Pocket. Do not reparent
+  // the live host: doing so can reload the isolated practice/launcher iframes.
+  document.documentElement.append(host);
+  function raiseLauncher() {
+    if (typeof host.showPopover !== "function") return;
+    try {
+      host.setAttribute("popover", "manual");
+      if (!host.matches(":popover-open")) host.showPopover();
+    } catch {
+      host.removeAttribute("popover");
+    }
+  }
+  raiseLauncher();
+  window.addEventListener("pageshow", raiseLauncher);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) raiseLauncher();
+  });
   const iconDoc = dock.contentDocument;
   iconDoc.body.style.cssText =
     "margin:0;overflow:hidden;background:transparent";
@@ -143,7 +159,7 @@
     settings.textContent = "⚙";
     settings.title = "Practice settings";
     settings.setAttribute("aria-label", "Practice settings");
-    title.textContent = "Mental Bench · 0.9.0";
+    title.textContent = "Mental Bench · 0.9.1";
     close.textContent = "×";
     close.setAttribute("aria-label", "Return to page");
     nav.append(title, settings, close);
